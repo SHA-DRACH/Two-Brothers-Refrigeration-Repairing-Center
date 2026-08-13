@@ -1,0 +1,80 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 700" role="img" aria-label="A wall-mounted split air conditioner cooling a room">
+  <defs>
+    <linearGradient id="s1sky" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#0b3f8f"/><stop offset="1" stop-color="#1668c8"/>
+    </linearGradient>
+    <linearGradient id="s1wall" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#123f7d"/><stop offset="1" stop-color="#0a2a56"/>
+    </linearGradient>
+    <linearGradient id="s1unit" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#ffffff"/><stop offset="1" stop-color="#d7e3f4"/>
+    </linearGradient>
+    <linearGradient id="s1cool" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0" stop-color="#7fe7ff" stop-opacity=".85"/>
+      <stop offset="1" stop-color="#7fe7ff" stop-opacity="0"/>
+    </linearGradient>
+    <radialGradient id="s1glow" cx="30%" cy="28%" r="60%">
+      <stop offset="0" stop-color="#4aa3ff" stop-opacity=".55"/>
+      <stop offset="1" stop-color="#4aa3ff" stop-opacity="0"/>
+    </radialGradient>
+  </defs>
+
+  <rect width="1200" height="700" fill="url(#s1sky)"/>
+  <rect width="1200" height="700" fill="url(#s1wall)" opacity=".75"/>
+  <rect width="1200" height="700" fill="url(#s1glow)"/>
+
+  <!-- window -->
+  <rect x="760" y="120" width="330" height="380" rx="10" fill="#0e2f5e" stroke="#3f7fd0" stroke-width="4"/>
+  <rect x="778" y="138" width="136" height="164" rx="4" fill="#2f7ec4" opacity=".55"/>
+  <rect x="936" y="138" width="136" height="164" rx="4" fill="#2f7ec4" opacity=".4"/>
+  <rect x="778" y="320" width="136" height="162" rx="4" fill="#2f7ec4" opacity=".45"/>
+  <rect x="936" y="320" width="136" height="162" rx="4" fill="#2f7ec4" opacity=".3"/>
+
+  <!-- floor -->
+  <rect y="560" width="1200" height="140" fill="#08203f"/>
+  <rect y="556" width="1200" height="8" fill="#3f7fd0" opacity=".5"/>
+
+  <!-- cool air streams -->
+  <g>
+    <rect x="150" y="238" width="560" height="16" rx="8" fill="url(#s1cool)"/>
+    <rect x="180" y="286" width="470" height="14" rx="7" fill="url(#s1cool)" opacity=".8"/>
+    <rect x="210" y="332" width="380" height="12" rx="6" fill="url(#s1cool)" opacity=".6"/>
+    <rect x="245" y="376" width="280" height="10" rx="5" fill="url(#s1cool)" opacity=".45"/>
+  </g>
+
+  <!-- snowflakes -->
+  <g stroke="#bff0ff" stroke-width="5" stroke-linecap="round" opacity=".9">
+    <g transform="translate(430,205)">
+      <line x1="-18" y1="0" x2="18" y2="0"/><line x1="0" y1="-18" x2="0" y2="18"/>
+      <line x1="-13" y1="-13" x2="13" y2="13"/><line x1="-13" y1="13" x2="13" y2="-13"/>
+    </g>
+    <g transform="translate(600,420) scale(.72)">
+      <line x1="-18" y1="0" x2="18" y2="0"/><line x1="0" y1="-18" x2="0" y2="18"/>
+      <line x1="-13" y1="-13" x2="13" y2="13"/><line x1="-13" y1="13" x2="13" y2="-13"/>
+    </g>
+    <g transform="translate(300,470) scale(.55)" opacity=".7">
+      <line x1="-18" y1="0" x2="18" y2="0"/><line x1="0" y1="-18" x2="0" y2="18"/>
+      <line x1="-13" y1="-13" x2="13" y2="13"/><line x1="-13" y1="13" x2="13" y2="-13"/>
+    </g>
+  </g>
+
+  <!-- split AC indoor unit -->
+  <g transform="translate(120,150)">
+    <rect x="0" y="0" width="440" height="126" rx="26" fill="url(#s1unit)"/>
+    <rect x="0" y="0" width="440" height="126" rx="26" fill="none" stroke="#9fb8d8" stroke-width="3"/>
+    <rect x="26" y="86" width="388" height="16" rx="8" fill="#8aa6c9"/>
+    <rect x="26" y="86" width="388" height="16" rx="8" fill="#5f7fa6" opacity=".5"/>
+    <circle cx="386" cy="42" r="7" fill="#22c55e"/>
+    <rect x="30" y="34" width="120" height="8" rx="4" fill="#c6d6ea"/>
+    <rect x="30" y="52" width="72" height="8" rx="4" fill="#dbe6f4"/>
+  </g>
+
+  <!-- technician silhouette -->
+  <g transform="translate(700,300)" fill="#04182f">
+    <circle cx="120" cy="46" r="38"/>
+    <path d="M120 92c-58 0-96 34-104 96l-6 132h72l10-96 6 168h44l8-150 8 150h44l6-168 10 96h72l-6-132c-8-62-46-96-104-96z"/>
+  </g>
+  <!-- helmet -->
+  <path d="M782 300a38 38 0 0 1 76 0z" fill="#f59e0b"/>
+  <rect x="770" y="296" width="100" height="10" rx="5" fill="#f59e0b"/>
+</svg>

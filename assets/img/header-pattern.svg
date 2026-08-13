@@ -1,0 +1,50 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1600 420" preserveAspectRatio="xMidYMid slice" role="presentation">
+  <defs>
+    <linearGradient id="hp" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#084298"/><stop offset="55%" stop-color="#0b5ed7"/><stop offset="1" stop-color="#2a9fd6"/>
+    </linearGradient>
+    <linearGradient id="hpWave" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0" stop-color="#ffffff" stop-opacity=".14"/>
+      <stop offset="1" stop-color="#ffffff" stop-opacity="0"/>
+    </linearGradient>
+  </defs>
+
+  <rect width="1600" height="420" fill="url(#hp)"/>
+
+  <!-- soft waves -->
+  <path d="M0 300c180-70 340 40 520-10s300-130 500-90 400 40 580-30v250H0z" fill="url(#hpWave)"/>
+  <path d="M0 360c200-60 380 30 560-20s320-100 520-60 340 50 520-10v150H0z" fill="#ffffff" opacity=".07"/>
+
+  <!-- snowflake motifs -->
+  <g stroke="#ffffff" stroke-width="4" stroke-linecap="round" opacity=".18">
+    <g transform="translate(180,120)">
+      <line x1="-26" y1="0" x2="26" y2="0"/><line x1="0" y1="-26" x2="0" y2="26"/>
+      <line x1="-18" y1="-18" x2="18" y2="18"/><line x1="-18" y1="18" x2="18" y2="-18"/>
+    </g>
+    <g transform="translate(1380,160) scale(1.5)">
+      <line x1="-26" y1="0" x2="26" y2="0"/><line x1="0" y1="-26" x2="0" y2="26"/>
+      <line x1="-18" y1="-18" x2="18" y2="18"/><line x1="-18" y1="18" x2="18" y2="-18"/>
+    </g>
+    <g transform="translate(1120,70) scale(.8)">
+      <line x1="-26" y1="0" x2="26" y2="0"/><line x1="0" y1="-26" x2="0" y2="26"/>
+      <line x1="-18" y1="-18" x2="18" y2="18"/><line x1="-18" y1="18" x2="18" y2="-18"/>
+    </g>
+    <g transform="translate(520,300) scale(.6)">
+      <line x1="-26" y1="0" x2="26" y2="0"/><line x1="0" y1="-26" x2="0" y2="26"/>
+      <line x1="-18" y1="-18" x2="18" y2="18"/><line x1="-18" y1="18" x2="18" y2="-18"/>
+    </g>
+  </g>
+
+  <!-- faint AC unit outline -->
+  <g opacity=".13" fill="none" stroke="#ffffff" stroke-width="5">
+    <rect x="900" y="230" width="260" height="76" rx="18"/>
+    <line x1="920" y1="288" x2="1140" y2="288"/>
+  </g>
+
+  <!-- airflow arcs -->
+  <g fill="none" stroke="#ffffff" stroke-width="5" stroke-linecap="round" opacity=".16">
+    <path d="M700 250c40-26 84-26 124 0"/>
+    <path d="M690 290c46-32 98-32 144 0"/>
+    <path d="M680 330c52-38 112-38 164 0"/>
+  </g>
+</svg>

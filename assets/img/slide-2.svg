@@ -1,0 +1,84 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 700" role="img" aria-label="A technician servicing an outdoor condenser unit">
+  <defs>
+    <linearGradient id="s2bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#0a2f4f"/><stop offset="1" stop-color="#0f5c86"/>
+    </linearGradient>
+    <linearGradient id="s2metal" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#e8eef6"/><stop offset="1" stop-color="#b9c8dc"/>
+    </linearGradient>
+    <linearGradient id="s2sun" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#ffd06b"/><stop offset="1" stop-color="#f59e0b"/>
+    </linearGradient>
+    <radialGradient id="s2glow" cx="78%" cy="20%" r="55%">
+      <stop offset="0" stop-color="#ffd06b" stop-opacity=".45"/>
+      <stop offset="1" stop-color="#ffd06b" stop-opacity="0"/>
+    </radialGradient>
+  </defs>
+
+  <rect width="1200" height="700" fill="url(#s2bg)"/>
+  <rect width="1200" height="700" fill="url(#s2glow)"/>
+
+  <!-- sun -->
+  <circle cx="960" cy="140" r="66" fill="url(#s2sun)" opacity=".9"/>
+
+  <!-- building silhouettes -->
+  <g fill="#062036" opacity=".85">
+    <rect x="0" y="250" width="150" height="330"/>
+    <rect x="168" y="190" width="120" height="390"/>
+    <rect x="1050" y="230" width="150" height="350"/>
+  </g>
+  <g fill="#2f7ec4" opacity=".35">
+    <rect x="22" y="278" width="30" height="34"/><rect x="72" y="278" width="30" height="34"/>
+    <rect x="22" y="336" width="30" height="34"/><rect x="72" y="336" width="30" height="34"/>
+    <rect x="190" y="220" width="28" height="32"/><rect x="238" y="220" width="28" height="32"/>
+    <rect x="190" y="274" width="28" height="32"/><rect x="238" y="274" width="28" height="32"/>
+    <rect x="1076" y="258" width="30" height="34"/><rect x="1126" y="258" width="30" height="34"/>
+  </g>
+
+  <!-- ground -->
+  <rect y="580" width="1200" height="120" fill="#04182b"/>
+  <rect y="576" width="1200" height="8" fill="#2f7ec4" opacity=".45"/>
+
+  <!-- outdoor condenser unit -->
+  <g transform="translate(560,250)">
+    <rect x="0" y="0" width="360" height="330" rx="20" fill="url(#s2metal)" stroke="#8ea3bd" stroke-width="4"/>
+    <rect x="18" y="18" width="324" height="86" rx="10" fill="#93a9c4" opacity=".55"/>
+    <g stroke="#7c92ae" stroke-width="4" opacity=".7">
+      <line x1="18" y1="34" x2="342" y2="34"/><line x1="18" y1="52" x2="342" y2="52"/>
+      <line x1="18" y1="70" x2="342" y2="70"/><line x1="18" y1="88" x2="342" y2="88"/>
+    </g>
+    <!-- fan -->
+    <circle cx="180" cy="220" r="94" fill="#7f93ae"/>
+    <circle cx="180" cy="220" r="86" fill="#4a5f7a"/>
+    <g fill="#cbd8e8">
+      <path d="M180 148c34 8 54 34 52 62l-52-14z"/>
+      <path d="M248 232c-8 34-34 54-62 52l14-52z"/>
+      <path d="M172 292c-34-8-54-34-52-62l52 14z"/>
+      <path d="M112 208c8-34 34-54 62-52l-14 52z"/>
+    </g>
+    <circle cx="180" cy="220" r="18" fill="#e8eef6"/>
+    <g stroke="#95a9c2" stroke-width="3" fill="none" opacity=".8">
+      <circle cx="180" cy="220" r="70"/><circle cx="180" cy="220" r="44"/>
+    </g>
+    <!-- pipes -->
+    <path d="M360 150h60v300" stroke="#8ea3bd" stroke-width="14" fill="none" stroke-linecap="round"/>
+    <path d="M360 190h30v260" stroke="#8ea3bd" stroke-width="10" fill="none" stroke-linecap="round" opacity=".7"/>
+  </g>
+
+  <!-- technician kneeling with gauge -->
+  <g transform="translate(230,330)" fill="#04182f">
+    <circle cx="120" cy="60" r="40"/>
+    <path d="M120 108c-56 0-92 30-100 88l-8 134h74l8-92 6 156h44l8-140 8 140h44l6-198z"/>
+    <rect x="196" y="180" width="118" height="24" rx="12" transform="rotate(-16 196 180)"/>
+  </g>
+  <path d="M270 330a40 40 0 0 1 80 0z" fill="#f59e0b"/>
+  <rect x="256" y="325" width="108" height="11" rx="5.5" fill="#f59e0b"/>
+
+  <!-- pressure gauge -->
+  <g transform="translate(540,470)">
+    <circle r="42" fill="#e8eef6" stroke="#8ea3bd" stroke-width="5"/>
+    <circle r="32" fill="#fff"/>
+    <path d="M0 0 L20 -22" stroke="#dc2626" stroke-width="5" stroke-linecap="round"/>
+    <circle r="5" fill="#334155"/>
+  </g>
+</svg>
