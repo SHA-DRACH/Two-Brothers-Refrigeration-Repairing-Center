@@ -6,10 +6,10 @@
     </main>
 </div><!-- /.panel-shell -->
 
-<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
-<script src="https://code.jquery.com/jquery-3.7.1.min.js"></script>
+<script src="<?= asset('assets/vendor/bootstrap.bundle.min.js') ?>"></script>
+<script src="<?= asset('assets/vendor/jquery.min.js') ?>"></script>
 <script>window.ACRMS_BASE = <?= json_encode(BASE_URL) ?>;</script>
-<script src="<?= url('assets/js/app.js') ?>"></script>
+<script src="<?= asset('assets/js/app.js') ?>"></script>
 <?php if (!empty($pageScripts)) echo $pageScripts; ?>
 </body>
 </html>

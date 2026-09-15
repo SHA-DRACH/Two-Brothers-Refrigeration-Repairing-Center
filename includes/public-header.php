@@ -10,9 +10,9 @@ $pageTitle = $pageTitle ?? 'Home';
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title><?= e($pageTitle) ?> &middot; <?= e(APP_SHORTNAME) ?></title>
     <meta name="description" content="Air Conditioner Repair and Maintenance Management System for <?= e(ORG_NAME) ?>, <?= e(ORG_COUNTRY) ?>.">
-    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
-    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet">
-    <link href="<?= url('assets/css/style.css') ?>" rel="stylesheet">
+    <link href="<?= asset('assets/vendor/bootstrap.min.css') ?>" rel="stylesheet">
+    <link href="<?= asset('assets/vendor/bootstrap-icons.css') ?>" rel="stylesheet">
+    <link href="<?= asset('assets/css/style.css') ?>" rel="stylesheet">
 </head>
 <body class="public-body">
 

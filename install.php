@@ -47,7 +47,7 @@ if (($_SERVER['REQUEST_METHOD'] ?? '') === 'POST') {
         $pdo->exec('USE `' . DB_NAME . '`');
         foreach (['tbladmin', 'tbltechnician', 'tblusers', 'tblbrands', 'tblservicetype',
                   'tblrequest', 'tblassignment', 'tblservicerecord', 'tblpages',
-                  'tblenquiry', 'tblactivitylog'] as $table) {
+                  'tblenquiry', 'tblactivitylog', 'tblpartners'] as $table) {
             $n = (int) $pdo->query("SELECT COUNT(*) FROM `$table`")->fetchColumn();
             $log[] = sprintf('Table %-18s created (%d row%s).', $table, $n, $n === 1 ? '' : 's');
         }
@@ -75,8 +75,9 @@ try {
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>Install &middot; ACRMS</title>
-    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
-    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet">
+    <?php /* Plain relative paths: the installer runs standalone and does not load includes/functions.php. */ ?>
+    <link href="assets/vendor/bootstrap.min.css" rel="stylesheet">
+    <link href="assets/vendor/bootstrap-icons.css" rel="stylesheet">
 </head>
 <body class="bg-light">
 <div class="container py-5">

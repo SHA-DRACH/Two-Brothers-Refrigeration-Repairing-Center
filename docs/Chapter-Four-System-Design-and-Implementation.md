@@ -137,7 +137,7 @@ Functional requirements state what the system must do. They are presented by mod
 | NFR-17 | Portability | The system shall run on any XAMPP, WAMP or LAMP installation providing PHP 8.0 or later and MySQL 5.7 or MariaDB 10.4 or later, without modification other than database credentials. |
 | NFR-18 | Portability | The application URL shall be derived at runtime, so that the system works irrespective of the folder name under which it is installed. |
 | NFR-19 | Compatibility | The system shall operate in current versions of Google Chrome, Mozilla Firefox, Microsoft Edge and Opera. |
-| NFR-20 | Availability | The system shall depend on no external service other than the content delivery network supplying the stylesheet and script libraries, and shall remain functional if styling is unavailable. |
+| NFR-20 | Availability | The system shall depend on no external service whatsoever. Bootstrap, Bootstrap Icons and jQuery are served from the application`s own `assets/vendor` folder, so the interface renders identically whether or not the host has internet access. |
 
 ---
 
@@ -1076,9 +1076,9 @@ Security was treated as a design property rather than an addition. The measures 
 | Development stack | XAMPP | — | Integrated Apache, MySQL and PHP |
 | Markup | HTML | 5 | Document structure |
 | Styling | CSS | 3 | Presentation |
-| UI framework | Bootstrap | 5.3 | Responsive grid and components |
-| Iconography | Bootstrap Icons | 1.11 | Interface icons |
-| Client scripting | JavaScript, jQuery | 3.7 | Interaction and DOM manipulation |
+| UI framework | Bootstrap (self-hosted) | 5.3.3 | Responsive grid and components |
+| Iconography | Bootstrap Icons (self-hosted) | 1.11.3 | Interface icons |
+| Client scripting | JavaScript, jQuery (self-hosted) | 3.7.1 | Interaction and DOM manipulation |
 | Asynchronous requests | AJAX | — | Live search, availability check, counters |
 | Database administration | phpMyAdmin | bundled with XAMPP | Schema inspection and import |
 | Code editor | Visual Studio Code | — | Development |

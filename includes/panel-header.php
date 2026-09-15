@@ -64,9 +64,9 @@ $roleLabel = match ($role) {
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title><?= e($pageTitle) ?> &middot; <?= e($roleLabel) ?> &middot; <?= e(APP_SHORTNAME) ?></title>
-    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
-    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet">
-    <link href="<?= url('assets/css/style.css') ?>" rel="stylesheet">
+    <link href="<?= asset('assets/vendor/bootstrap.min.css') ?>" rel="stylesheet">
+    <link href="<?= asset('assets/vendor/bootstrap-icons.css') ?>" rel="stylesheet">
+    <link href="<?= asset('assets/css/style.css') ?>" rel="stylesheet">
 </head>
 <body class="panel-body role-<?= e($role) ?>"<?= !empty($statsEndpoint) ? ' data-stats-endpoint="' . e($statsEndpoint) . '"' : '' ?>>
 

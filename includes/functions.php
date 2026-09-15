@@ -25,6 +25,25 @@ function url(string $path = ''): string
     return BASE_URL . ltrim($path, '/');
 }
 
+/**
+ * URL for a local asset, carrying a version stamp taken from the file's
+ * modification time.
+ *
+ * Browsers cache stylesheets and scripts aggressively. Without a stamp, a
+ * visitor who has already loaded the site keeps the old copy after the file
+ * is edited, so a page built with new markup is styled with old CSS — which
+ * looks like broken styling rather than a stale cache. Changing the file
+ * changes the stamp, so the browser fetches it again automatically.
+ */
+function asset(string $path): string
+{
+    $path = ltrim($path, '/');
+    $file = APP_ROOT . DIRECTORY_SEPARATOR . str_replace('/', DIRECTORY_SEPARATOR, $path);
+    $stamp = is_file($file) ? filemtime($file) : false;
+
+    return url($path) . ($stamp !== false ? '?v=' . $stamp : '');
+}
+
 /** Redirect to an application path and stop. */
 function redirect(string $path): never
 {
