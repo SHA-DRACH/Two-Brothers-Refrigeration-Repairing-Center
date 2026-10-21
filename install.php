@@ -47,7 +47,7 @@ if (($_SERVER['REQUEST_METHOD'] ?? '') === 'POST') {
         $pdo->exec('USE `' . DB_NAME . '`');
         foreach (['tbladmin', 'tbltechnician', 'tblusers', 'tblbrands', 'tblservicetype',
                   'tblrequest', 'tblassignment', 'tblservicerecord', 'tblpages',
-                  'tblenquiry', 'tblactivitylog', 'tblpartners', 'tbldocuments', 'tblmedia', 'tblcontracts', 'tblcontractimages'] as $table) {
+                  'tblenquiry', 'tblactivitylog', 'tblpartners', 'tbldocuments', 'tblmedia', 'tblcontracts', 'tblcontractimages', 'tblsettings'] as $table) {
             $n = (int) $pdo->query("SELECT COUNT(*) FROM `$table`")->fetchColumn();
             $log[] = sprintf('Table %-18s created (%d row%s).', $table, $n, $n === 1 ? '' : 's');
         }

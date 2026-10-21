@@ -14,6 +14,7 @@ CREATE DATABASE IF NOT EXISTS `acrms`
 USE `acrms`;
 
 SET FOREIGN_KEY_CHECKS = 0;
+DROP TABLE IF EXISTS `tblsettings`;
 DROP TABLE IF EXISTS `tblcontractimages`;
 DROP TABLE IF EXISTS `tblcontracts`;
 DROP TABLE IF EXISTS `tbldocuments`;
@@ -63,6 +64,7 @@ CREATE TABLE `tbltechnician` (
   `mobile`         VARCHAR(20)  NOT NULL,
   `specialization` VARCHAR(150)          DEFAULT NULL,
   `address`        VARCHAR(255)          DEFAULT NULL,
+  `profilepic`     VARCHAR(80)           DEFAULT NULL,
   `password`       VARCHAR(255) NOT NULL,
   `securityans`    VARCHAR(255)          DEFAULT NULL,
   `status`         TINYINT(1)   NOT NULL DEFAULT 1,
@@ -82,6 +84,7 @@ CREATE TABLE `tblusers` (
   `mobile`       VARCHAR(20)  NOT NULL,
   `address`      VARCHAR(255)          DEFAULT NULL,
   `city`         VARCHAR(80)           DEFAULT NULL,
+  `profilepic`   VARCHAR(80)           DEFAULT NULL,
   `password`     VARCHAR(255) NOT NULL,
   `securityans`  VARCHAR(255)          DEFAULT NULL,
   `status`       TINYINT(1)   NOT NULL DEFAULT 1,
@@ -366,6 +369,17 @@ CREATE TABLE IF NOT EXISTS `tblcontractimages` (
   CONSTRAINT `fk_cimg_contract`
     FOREIGN KEY (`contractid`) REFERENCES `tblcontracts` (`id`)
     ON DELETE CASCADE ON UPDATE CASCADE
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+-- ---------------------------------------------------------------------
+-- Table: tblsettings  -- site identity and appearance edited by the
+-- administrator (logo, favicon, name, tagline, hero text, social links)
+-- ---------------------------------------------------------------------
+CREATE TABLE IF NOT EXISTS `tblsettings` (
+  `settingkey`   VARCHAR(60)  NOT NULL,
+  `settingvalue` TEXT                  DEFAULT NULL,
+  `updationdate` TIMESTAMP    NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+  PRIMARY KEY (`settingkey`)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 -- =====================================================================

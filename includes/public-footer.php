@@ -9,13 +9,17 @@ $contact    = pageContent('contactus');
         <div class="row g-4 g-lg-5 pt-lg-3">
             <div class="col-lg-4">
                 <a class="d-flex align-items-center gap-2 mb-3 text-white" href="<?= url('index.php') ?>">
-                    <span class="brand-mark"><i class="bi bi-snow2"></i></span>
-                    <span class="brand-text"><strong>Two Brothers</strong><small>Refrigeration Repairing Center</small></span>
+                    <?= siteBrand() ?>
                 </a>
-                <p class="small mb-4" style="max-width: 40ch">
-                    Air conditioning and refrigeration repair, servicing, installation and preventive
-                    maintenance for homes, businesses and institutions in <?= e(ORG_COUNTRY) ?>.
-                </p>
+                <p class="small mb-4" style="max-width: 40ch"><?= e(site('footer_about')) ?></p>
+                <?php $socials = array_filter(['facebook' => site('social_facebook'), 'whatsapp' => site('social_whatsapp'), 'instagram' => site('social_instagram')]); ?>
+                <?php if ($socials): ?>
+                    <div class="d-flex gap-2 mb-4">
+                        <?php foreach ($socials as $net => $link): ?>
+                            <a class="social-dot" href="<?= e($link) ?>" target="_blank" rel="noopener noreferrer" aria-label="<?= e(ucfirst($net)) ?>"><i class="bi bi-<?= $net ?>"></i></a>
+                        <?php endforeach; ?>
+                    </div>
+                <?php endif; ?>
                 <a class="btn btn-warm btn-sm px-3" href="<?= url('auth/register.php') ?>">
                     <i class="bi bi-calendar2-check"></i> Book a service
                 </a>
@@ -59,7 +63,7 @@ $contact    = pageContent('contactus');
     </div>
     <div class="foot-bottom">
         <div class="container py-3 d-flex flex-wrap justify-content-between gap-2">
-            <span>&copy; <?= date('Y') ?> <?= e(ORG_NAME) ?>. All rights reserved.</span>
+            <span>&copy; <?= date('Y') ?> <?= e(site('site_name')) ?> <?= e(site('site_tagline')) ?>. All rights reserved.</span>
             <span><?= e(APP_NAME) ?></span>
         </div>
     </div>

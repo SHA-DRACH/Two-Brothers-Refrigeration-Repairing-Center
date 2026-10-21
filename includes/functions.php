@@ -345,7 +345,7 @@ function generateServiceNumber(): string
 function techniciansWithWorkload(): array
 {
     return fetchAll(
-        'SELECT t.id, t.techname, t.email, t.mobile, t.specialization, t.status,
+        'SELECT t.id, t.techname, t.email, t.mobile, t.specialization, t.status, t.profilepic,
                 COALESCE(open_jobs.n, 0)  AS openjobs,
                 COALESCE(done_jobs.n, 0)  AS completedjobs
            FROM tbltechnician t
@@ -376,7 +376,7 @@ function requestDetail(int $requestId): ?array
                 b.brandname,
                 s.servicetype,
                 a.id AS assignmentid, a.assigndate, a.assignremark,
-                t.id AS technicianid, t.techname, t.email AS techemail, t.mobile AS techmobile,
+                t.id AS technicianid, t.techname, t.email AS techemail, t.mobile AS techmobile, t.profilepic AS techpic,
                 sr.id AS recordid, sr.workdone, sr.partsused, sr.servicecharge,
                 sr.techremark, sr.completiondate
            FROM tblrequest r

@@ -10,4 +10,6 @@ $fields = [
     'address'        => ['Address',          'textarea', false, 255, ''],
 ];
 
+$avatarEnabled = true;   // profile picture shown in the sidebar and top bar
+
 require dirname(__DIR__) . '/includes/_profile.php';

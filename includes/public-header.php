@@ -6,7 +6,7 @@
  *   $bareLayout true for the sign-in/registration screens, which have their own layout
  *   $activeNav  key of the current navigation entry
  */
-require_once dirname(__DIR__) . '/includes/functions.php';
+require_once dirname(__DIR__) . '/includes/site.php';
 $pageTitle  = $pageTitle  ?? 'Home';
 $hasHero    = $hasHero    ?? false;
 $bareLayout = $bareLayout ?? false;
@@ -26,7 +26,8 @@ $navItems = [
 <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
-    <title><?= e($pageTitle) ?> &middot; <?= e(APP_SHORTNAME) ?> &middot; <?= e(ORG_NAME) ?></title>
+    <title><?= e($pageTitle) ?> &middot; <?= e(site('site_name')) ?> <?= e(site('site_tagline')) ?></title>
+    <?= siteFaviconTags() ?>
     <meta name="description" content="Air conditioner repair and maintenance in <?= e(ORG_COUNTRY) ?>: request a service online, follow its progress and keep a permanent service record with <?= e(ORG_NAME) ?>.">
     <meta name="theme-color" content="#0a1730">
     <script>document.documentElement.classList.remove('no-js');</script>
@@ -34,6 +35,7 @@ $navItems = [
     <link href="<?= asset('assets/vendor/bootstrap-icons.css') ?>" rel="stylesheet">
     <link href="<?= asset('assets/vendor/aos.css') ?>" rel="stylesheet">
     <link href="<?= asset('assets/css/style.css') ?>" rel="stylesheet">
+    <?= siteThemeStyle() ?>
 </head>
 <body class="public-body<?= $hasHero ? ' has-hero' : '' ?><?= $bareLayout ? ' bare-layout' : '' ?>">
 <a class="visually-hidden-focusable position-absolute top-0 start-0 m-2 btn btn-light z-3" href="#main">Skip to content</a>
@@ -42,11 +44,7 @@ $navItems = [
 <nav class="navbar navbar-expand-lg navbar-dark site-nav" aria-label="Main navigation">
     <div class="container">
         <a class="navbar-brand d-flex align-items-center gap-2" href="<?= url('index.php') ?>">
-            <span class="brand-mark"><i class="bi bi-snow2"></i></span>
-            <span class="brand-text">
-                <strong>Two Brothers</strong>
-                <small>Refrigeration Repairing Center</small>
-            </span>
+            <?= siteBrand() ?>
         </a>
         <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#publicNav"
                 aria-controls="publicNav" aria-expanded="false" aria-label="Toggle navigation">

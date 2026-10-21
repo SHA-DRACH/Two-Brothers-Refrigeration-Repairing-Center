@@ -9,7 +9,7 @@
  * Layout: the sidebar is fixed to the viewport (it does not scroll with the
  * page; long menus scroll inside it), and the top bar sticks to the top.
  */
-require_once dirname(__DIR__) . '/includes/functions.php';
+require_once dirname(__DIR__) . '/includes/site.php';
 
 $pageTitle    = $pageTitle    ?? 'Dashboard';
 $pageSubtitle = $pageSubtitle ?? '';
@@ -57,6 +57,7 @@ $menus = [
         ['servicetypes','Service Types',      'list-check',        'admin/service-types.php'],
         ['pages',       'Manage Pages',       'file-earmark-text', 'admin/pages.php'],
         ['partners',    'Partner Stores',     'shop',              'admin/partners.php'],
+        ['settings',    'Site Settings',      'sliders',           'admin/settings.php'],
         ['enquiries',   'Enquiries',          'envelope',          'admin/enquiries.php'],
         'Account',
         ['profile',     'My Profile',         'person-circle',     'admin/profile.php'],
@@ -107,13 +108,20 @@ $initials = static function (string $name): string {
 };
 $userInitials = $initials(currentUserName() ?: 'User');
 
-/* Profile picture (administrators). Sessions started before the feature existed are filled in once. */
-if ($role === 'admin' && !array_key_exists('avatar', $_SESSION['auth'] ?? [])) {
+/* Profile picture. Sessions started before the feature existed are filled in once. */
+if ($role !== '' && !array_key_exists('avatar', $_SESSION['auth'] ?? [])) {
+    $avatarTable = ['admin' => 'tbladmin', 'technician' => 'tbltechnician', 'customer' => 'tblusers'][$role] ?? null;
     try {
-        $_SESSION['auth']['avatar'] = fetchValue('SELECT profilepic FROM tbladmin WHERE id = ?', [currentUserId()]) ?: null;
+        $_SESSION['auth']['avatar'] = $avatarTable
+            ? (fetchValue("SELECT profilepic FROM `$avatarTable` WHERE id = ?", [currentUserId()]) ?: null) : null;
     } catch (Throwable) {
-        $_SESSION['auth']['avatar'] = null;   // column absent before upgrade-v4
+        $_SESSION['auth']['avatar'] = null;   // column absent before upgrade-v5
     }
+}
+// A picture removed from another session (or another device) falls back to initials.
+if (!empty($_SESSION['auth']['avatar'])
+    && !is_file(APP_ROOT . '/uploads/avatars/' . basename((string) $_SESSION['auth']['avatar']))) {
+    $_SESSION['auth']['avatar'] = null;
 }
 $userAvatar = !empty($_SESSION['auth']['avatar'])
     ? url('uploads/avatars/' . rawurlencode((string) $_SESSION['auth']['avatar'])) : null;
@@ -126,12 +134,14 @@ $avatarHtml = $userAvatar
 <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
-    <title><?= e($pageTitle) ?> &middot; <?= e($roleLabel) ?> &middot; <?= e(APP_SHORTNAME) ?></title>
+    <title><?= e($pageTitle) ?> &middot; <?= e($roleLabel) ?> &middot; <?= e(site('site_name')) ?></title>
+    <?= siteFaviconTags() ?>
     <script>document.documentElement.classList.remove('no-js');</script>
     <link href="<?= asset('assets/vendor/bootstrap.min.css') ?>" rel="stylesheet">
     <link href="<?= asset('assets/vendor/bootstrap-icons.css') ?>" rel="stylesheet">
     <link href="<?= asset('assets/vendor/aos.css') ?>" rel="stylesheet">
     <link href="<?= asset('assets/css/style.css') ?>" rel="stylesheet">
+    <?= siteThemeStyle() ?>
 </head>
 <body class="panel-body role-<?= e($role) ?>"<?= !empty($statsEndpoint) ? ' data-stats-endpoint="' . e($statsEndpoint) . '"' : '' ?>>
 
@@ -139,11 +149,7 @@ $avatarHtml = $userAvatar
     <!-- Sidebar: fixed to the viewport on every screen size; slides in on small screens -->
     <aside class="app-sidebar" id="appSidebar" aria-label="<?= e($roleLabel) ?> menu">
         <a class="sb-brand" href="<?= url(dashboardFor($role)) ?>">
-            <span class="brand-mark"><i class="bi bi-snow2"></i></span>
-            <span class="brand-text">
-                <strong><?= e(APP_SHORTNAME) ?></strong>
-                <small><?= e($roleLabel) ?> Panel</small>
-            </span>
+            <?= siteBrand(site('site_name'), $roleLabel . ' Panel') ?>
         </a>
         <div class="sb-scroll">
             <?php include __DIR__ . '/_sidebar-menu.php'; ?>

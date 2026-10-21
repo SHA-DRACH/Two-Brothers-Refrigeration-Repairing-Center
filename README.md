@@ -16,9 +16,9 @@
 start "" "http://localhost/AC%20repairing%20system/install.php"
 ```
 
-4. Press **Install the database**. The `acrms` database, all sixteen tables and the seed data are created.
+4. Press **Install the database**. The `acrms` database, all seventeen tables and the seed data are created.
 
-   **Upgrading an earlier installation?** Import `database/upgrade-v2.sql` (documents, home-page media), `database/upgrade-v3.sql` (past contracts) and `database/upgrade-v4.sql` (administrator profile picture) through phpMyAdmin. Existing data is untouched.
+   **Upgrading an earlier installation?** Import `database/upgrade-v2.sql` (documents, home-page media), `database/upgrade-v3.sql` (past contracts), `database/upgrade-v4.sql` and `database/upgrade-v5.sql` (profile pictures for every role, site settings) through phpMyAdmin. Existing data is untouched.
 
    **Demonstration data (optional):** `database/sample-test-data.sql` adds clearly-labelled fictitious customers and requests in every status. Use it only on a test database.
 5. **Delete `install.php`** once installation has completed.
@@ -62,7 +62,9 @@ The security answer on every seeded account (used for password recovery) is **`m
 
 **Documents (all roles)** — every role has a Documents dashboard with a drag-and-drop upload panel, and every request screen has a *Documents for this request* panel. Customers upload warranty cards, receipts and fault photos; technicians upload service reports and photos (optionally *staff only*); administrators see every file and can share general files with one customer or technician. Files are checked for size, extension **and real content type**, stored under random names, and private documents are served only through `documents/download.php` after a permission check.
 
-**Website media (administrator)** — *Home Page Media* manages hero images, gallery photos and the welcome video (a built-in 1-minute video ships in `assets/media/`). *Past Contracts* records completed contracts with multiple photos.
+**Website media (administrator)** — *Home Page Media* manages hero images, gallery photos and the welcome video (a built-in 1-minute video ships in `assets/media/`). *Past Contracts* records completed contracts with multiple photos. *Site Settings* changes the logo, browser icon, site name, tagline, brand colour (re-colours every page), home-page headline and introduction, footer text and social-media links.
+
+**Profile pictures (all roles)** — every user can upload, change or remove a profile picture on My Profile; it appears in the sidebar and top bar, technicians' photos also appear on the admin dashboard and on the customer's request.
 
 ---
 
@@ -111,11 +113,11 @@ AC repairing system/
 
 ## 6. Database
 
-Sixteen InnoDB tables with enforced referential integrity:
+Seventeen InnoDB tables with enforced referential integrity:
 
 `tbladmin`, `tbltechnician`, `tblusers`, `tblbrands`, `tblservicetype`, `tblrequest`,
 `tblassignment`, `tblservicerecord`, `tblpages`, `tblenquiry`, `tblactivitylog`, `tblpartners`,
-`tbldocuments`, `tblmedia`, `tblcontracts`, `tblcontractimages`
+`tbldocuments`, `tblmedia`, `tblcontracts`, `tblcontractimages`, `tblsettings`
 
 Full field-by-field documentation is in `docs/Chapter-Four-System-Design-and-Implementation.md`, section 4.7.
 
@@ -176,7 +178,7 @@ Two causes, both already mitigated:
 node tests/regression-test.mjs
 ```
 
-Runs 83 end-to-end checks through HTTP (workflow, access control, uploads, media, contracts, profile picture, passwords). It creates test records, so run it against a test database. Requires Node.js 20+.
+Runs 93 end-to-end checks through HTTP (workflow, access control, uploads, media, contracts, profile pictures, site settings, passwords). It creates test records, so run it against a test database. Requires Node.js 20+.
 
 ## 12. Browser support
 

@@ -285,12 +285,49 @@ writeFileSync(script, '<?php echo "x"; ?>');
     check('TC-80', 'The stored picture is served as an image', pic.status === 200 && pic.type.startsWith('image/'), `${pic.status} ${pic.type}`);
     r = await admin.post('admin/profile.php', { action: 'avatar' }, { profilepic: { path: disguised, name: 'me.png', type: 'image/png' } });
     check('TC-81', 'A script disguised as a .png picture is rejected', /does not match|not accepted/.test(flash(r)), flash(r));
-    r = await tech.request('technician/profile.php');
-    check('TC-82', 'Technician profile does not offer a profile picture', !r.text.includes('id="profile-picture"'), 'avatar card shown');
+    r = await tech.post('technician/profile.php', { action: 'avatar' }, { profilepic: { path: png, name: 'tech.png', type: 'image/png' } });
+    const techHasPic = /<img class="avatar" src="[^"]+uploads\/avatars\//.test(r.text);
+    await tech.post('technician/profile.php', { action: 'removeavatar' });
+    check('TC-82', 'Technician uploads and removes a profile picture', /profile picture has been updated/.test(flash(r)) && techHasPic, flash(r));
     r = await admin.post('admin/profile.php', { action: 'removeavatar' });
     const gone = avatarSrc ? await guest.request(avatarSrc.replace(/^.*?uploads\//, 'uploads/'), { follow: false }) : { status: 404 };
     check('TC-83', 'Removing the picture restores the initials and deletes the file',
           /has been removed/.test(flash(r)) && !/<img class="avatar"/.test(r.text) && gone.status === 404, `${flash(r)} / file ${gone.status}`);
+
+    r = await cust.post('customer/profile.php', { action: 'avatar' }, { profilepic: { path: png, name: 'me.png', type: 'image/png' } });
+    check('TC-84', 'Customer uploads a profile picture shown in the panel', /profile picture has been updated/.test(flash(r)) && /<img class="avatar" src="[^"]+uploads\/avatars\//.test(r.text), flash(r));
+    await cust.post('customer/profile.php', { action: 'removeavatar' });
+
+    area('Site settings');
+    r = await tech.request('admin/settings.php', { follow: false });
+    check('TC-85', 'Site Settings is refused to a technician', r.status === 302 && !r.location.includes('admin/'), `${r.status} ${r.location}`);
+    const settingsPage = await admin.request('admin/settings.php');
+    const original = {};
+    for (const k of ['site_name', 'site_tagline', 'brand_color', 'hero_title', 'hero_highlight', 'hero_lead', 'footer_about', 'social_facebook', 'social_whatsapp', 'social_instagram']) {
+        const m = settingsPage.text.match(new RegExp(`name="${k}"[^>]*value="([^"]*)"`)) || settingsPage.text.match(new RegExp(`name="${k}"[^>]*>([^<]*)</textarea>`));
+        original[k] = m ? m[1].replace(/&amp;/g, '&').replace(/&quot;/g, '"').replace(/&#039;/g, "'").replace(/&lt;/g, '<').replace(/&gt;/g, '>') : '';
+    }
+    check('TC-86', 'Site Settings shows the current values', original.site_name.length >= 2 && /^#[0-9a-f]{6}$/.test(original.brand_color), JSON.stringify(original).slice(0, 80));
+    r = await admin.post('admin/settings.php', { ...original, action: 'save', brand_color: 'red', social_facebook: 'javascript:alert(1)' });
+    check('TC-87', 'An invalid colour and an unsafe link are rejected', /valid brand colour/.test(r.text) && /must be a full address/.test(r.text), 'not rejected');
+    r = await admin.post('admin/settings.php', { ...original, action: 'save', site_name: 'Regression Name', site_tagline: 'Regression Tagline',
+        brand_color: '#7c3aed', hero_title: 'Regression headline for the home page', hero_highlight: 'headline', social_facebook: 'https://facebook.com/example' });
+    check('TC-88', 'Administrator saves new site settings', /Site settings saved/.test(flash(r)), flash(r));
+    const themed = await guest.request('index.php');
+    check('TC-89', 'Home page uses the new name, headline, colour and social link',
+          themed.text.includes('Regression Name') && /Regression <span class="grad">headline<\/span>/.test(themed.text)
+          && themed.text.includes('--ac-primary:#7c3aed') && themed.text.includes('https://facebook.com/example'), 'settings not applied');
+    r = await admin.post('admin/settings.php', { action: 'logo' }, { image: { path: png, name: 'logo.png', type: 'image/png' } });
+    check('TC-90', 'Administrator uploads a site logo', /new logo is now shown/.test(flash(r)), flash(r));
+    const withLogo = await guest.request('about.php');
+    check('TC-91', 'The logo replaces the standard mark on public pages', /<img class="brand-logo" src="[^"]+uploads\/media\/[a-f0-9]{32}\.png"/.test(withLogo.text), 'logo absent');
+    r = await admin.post('admin/settings.php', { action: 'logo' }, { image: { path: disguised, name: 'logo.png', type: 'image/png' } });
+    check('TC-92', 'A script disguised as a logo is rejected', /does not match|not accepted/.test(flash(r)), flash(r));
+    r = await admin.post('admin/settings.php', { action: 'removelogo' });
+    await admin.post('admin/settings.php', { ...original, action: 'save' });
+    const restored = await guest.request('index.php');
+    check('TC-93', 'Removing the logo and restoring the settings returns the site to its original look',
+          /logo has been removed/.test(flash(r)) && !restored.text.includes('brand-logo') && !restored.text.includes('Regression Name'), flash(r));
 
     area('Password management and sign-out');
     r = await cust.post('customer/change-password.php', { currentpassword: 'Test1234', newpassword: 'Newpass123', confirmpassword: 'Newpass123' });

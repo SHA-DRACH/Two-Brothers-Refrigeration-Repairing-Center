@@ -5,6 +5,7 @@
  * the wider registration form, and $authHeading / $authText for the panel.
  */
 require_once __DIR__ . '/uploads.php';
+require_once __DIR__ . '/site.php';
 $authWide    = $authWide    ?? false;
 $authHeading = $authHeading ?? 'Air conditioner care, organised.';
 $authText    = $authText    ?? 'Request a repair, follow its progress and keep every record and document in one place.';
@@ -15,8 +16,7 @@ $authImage   = $authImage ? mediaUrl($authImage) : url('assets/img/slide-2.svg')
     <aside class="auth-aside">
         <div class="auth-aside-media" style="background-image:url('<?= e($authImage) ?>')" aria-hidden="true"></div>
         <a class="d-flex align-items-center gap-2 text-white text-decoration-none" href="<?= url('index.php') ?>">
-            <span class="brand-mark"><i class="bi bi-snow2"></i></span>
-            <span class="brand-text"><strong>Two Brothers</strong><small>Refrigeration Repairing Center</small></span>
+            <?= siteBrand() ?>
         </a>
         <div data-aos="fade-up">
             <h2 class="mb-3"><?= e($authHeading) ?></h2>
@@ -36,8 +36,7 @@ $authImage   = $authImage ? mediaUrl($authImage) : url('assets/img/slide-2.svg')
     <main class="auth-main">
         <div class="d-flex justify-content-between align-items-center">
             <a class="d-flex d-lg-none align-items-center gap-2 text-decoration-none" href="<?= url('index.php') ?>">
-                <span class="brand-mark"><i class="bi bi-snow2"></i></span>
-                <span class="brand-text text-dark"><strong>Two Brothers</strong><small>Refrigeration</small></span>
+                <span class="d-flex align-items-center gap-2 text-dark"><?= siteBrand() ?></span>
             </a>
             <a class="btn btn-outline-secondary btn-sm ms-auto" href="<?= url('index.php') ?>"><i class="bi bi-arrow-left"></i> Back to site</a>
         </div>

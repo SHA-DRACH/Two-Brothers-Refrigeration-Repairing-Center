@@ -161,12 +161,19 @@ include dirname(__DIR__) . '/includes/panel-header.php';
         <?php if ($request['techname'] && $status !== STATUS_CANCELLED): ?>
             <div class="card mb-3">
                 <div class="card-header">Assigned technician</div>
-                <div class="card-body">
+                <div class="card-body d-flex gap-3 align-items-start">
+                    <?php if (!empty($request['techpic'])): require_once dirname(__DIR__) . '/includes/uploads.php'; ?>
+                        <img class="avatar lg" src="<?= e(avatarUrl($request['techpic'])) ?>" alt="Photo of <?= e($request['techname']) ?>">
+                    <?php else: ?>
+                        <span class="avatar lg"><i class="bi bi-person-gear"></i></span>
+                    <?php endif; ?>
+                    <div>
                     <h2 class="h6 mb-1"><?= e($request['techname']) ?></h2>
                     <ul class="list-unstyled small mb-0">
                         <li><i class="bi bi-telephone text-secondary"></i> <?= e($request['techmobile']) ?></li>
                         <li><i class="bi bi-envelope text-secondary"></i> <?= e($request['techemail']) ?></li>
                     </ul>
+                    </div>
                 </div>
             </div>
         <?php endif; ?>

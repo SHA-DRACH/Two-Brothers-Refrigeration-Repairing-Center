@@ -204,7 +204,11 @@ include dirname(__DIR__) . '/includes/panel-header.php';
                 <?php endif; ?>
                 <?php foreach ($workload as $t): ?>
                     <li class="list-group-item d-flex align-items-center gap-3">
-                        <span class="avatar"><?= e($initials($t['techname'])) ?></span>
+                        <?php if (!empty($t['profilepic'])): ?>
+                            <img class="avatar" src="<?= e(avatarUrl($t['profilepic'])) ?>" alt="">
+                        <?php else: ?>
+                            <span class="avatar"><?= e($initials($t['techname'])) ?></span>
+                        <?php endif; ?>
                         <div class="min-w-0 flex-grow-1">
                             <div class="fw-semibold small text-truncate"><?= e($t['techname']) ?></div>
                             <div class="text-secondary text-truncate" style="font-size:.76rem"><?= e($t['specialization'] ?? '') ?></div>

@@ -74,13 +74,15 @@ include __DIR__ . '/includes/public-header.php';
                     <span class="dot"><i class="bi bi-geo-alt-fill"></i></span>
                     Monrovia, <?= e(ORG_COUNTRY) ?> &middot; AC repair &amp; maintenance
                 </span>
-                <h1 class="hero-title" data-aos="fade-up" data-aos-delay="80">
-                    Cool comfort, <span class="grad">expertly repaired</span> and tracked online.
-                </h1>
-                <p class="hero-lead" data-aos="fade-up" data-aos-delay="160">
-                    Book a repair or service from any device, get a qualified technician assigned,
-                    and follow every step until the job is done &mdash; with the full record kept for you.
-                </p>
+                <?php
+                $heroTitle = e(site('hero_title'));
+                $heroMark  = e(site('hero_highlight'));
+                if ($heroMark !== '' && str_contains($heroTitle, $heroMark)) {
+                    $heroTitle = preg_replace('/' . preg_quote($heroMark, '/') . '/', '<span class="grad">' . $heroMark . '</span>', $heroTitle, 1);
+                }
+                ?>
+                <h1 class="hero-title" data-aos="fade-up" data-aos-delay="80"><?= $heroTitle ?></h1>
+                <p class="hero-lead" data-aos="fade-up" data-aos-delay="160"><?= e(site('hero_lead')) ?></p>
                 <div class="d-flex flex-wrap gap-2" data-aos="fade-up" data-aos-delay="240">
                     <?php if (isLoggedIn() && currentRole() === 'customer'): ?>
                         <a class="btn btn-warm btn-lg" href="<?= url('customer/new-request.php') ?>">
