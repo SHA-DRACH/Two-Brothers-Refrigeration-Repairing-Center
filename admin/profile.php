@@ -10,4 +10,6 @@ $fields = [
     'mobile'       => ['Telephone number', 'tel',   false, 20,  ''],
 ];
 
+$avatarEnabled = true;   // administrators may upload a profile picture
+
 require dirname(__DIR__) . '/includes/_profile.php';

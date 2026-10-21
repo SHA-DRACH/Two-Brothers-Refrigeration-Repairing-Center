@@ -42,6 +42,7 @@ CREATE TABLE `tbladmin` (
   `username`      VARCHAR(50)  NOT NULL,
   `email`         VARCHAR(120) NOT NULL,
   `mobile`        VARCHAR(20)           DEFAULT NULL,
+  `profilepic`    VARCHAR(80)           DEFAULT NULL,
   `password`      VARCHAR(255) NOT NULL,
   `securityans`   VARCHAR(255)          DEFAULT NULL,
   `creationdate`  TIMESTAMP    NOT NULL DEFAULT CURRENT_TIMESTAMP,

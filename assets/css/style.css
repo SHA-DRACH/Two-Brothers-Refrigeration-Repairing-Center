@@ -909,3 +909,7 @@ html, body { overflow-x: clip; }
 #contractViewer .carousel-caption { background: rgba(7, 17, 38, .6); border-radius: .6rem; padding: .4rem .8rem; left: 1rem; right: 1rem; bottom: 1rem; font-size: .88rem; }
 .cv-thumbs button { width: 58px; height: 44px; border: 2px solid transparent; border-radius: .5rem; padding: 0; background: center / cover no-repeat; opacity: .7; }
 .cv-thumbs button.active { border-color: var(--ac-primary); opacity: 1; }
+
+/* Profile pictures */
+img.avatar { object-fit: cover; background: #e2e8f0; padding: 0; }
+.avatar.xl { width: 88px; height: 88px; flex: 0 0 88px; font-size: 1.6rem; box-shadow: 0 0 0 4px #fff, 0 6px 18px -6px rgba(10, 23, 48, .35); }

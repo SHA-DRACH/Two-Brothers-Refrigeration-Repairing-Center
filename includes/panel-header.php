@@ -106,6 +106,20 @@ $initials = static function (string $name): string {
     return mb_strtoupper($first . $last);
 };
 $userInitials = $initials(currentUserName() ?: 'User');
+
+/* Profile picture (administrators). Sessions started before the feature existed are filled in once. */
+if ($role === 'admin' && !array_key_exists('avatar', $_SESSION['auth'] ?? [])) {
+    try {
+        $_SESSION['auth']['avatar'] = fetchValue('SELECT profilepic FROM tbladmin WHERE id = ?', [currentUserId()]) ?: null;
+    } catch (Throwable) {
+        $_SESSION['auth']['avatar'] = null;   // column absent before upgrade-v4
+    }
+}
+$userAvatar = !empty($_SESSION['auth']['avatar'])
+    ? url('uploads/avatars/' . rawurlencode((string) $_SESSION['auth']['avatar'])) : null;
+$avatarHtml = $userAvatar
+    ? '<img class="avatar" src="' . e($userAvatar) . '" alt="">'
+    : '<span class="avatar">' . e($userInitials) . '</span>';
 ?>
 <!doctype html>
 <html lang="en" data-bs-theme="light" class="no-js">
@@ -135,7 +149,7 @@ $userInitials = $initials(currentUserName() ?: 'User');
             <?php include __DIR__ . '/_sidebar-menu.php'; ?>
         </div>
         <div class="sb-user">
-            <span class="avatar"><?= e($userInitials) ?></span>
+            <?= $avatarHtml ?>
             <div class="min-w-0">
                 <div class="name text-truncate"><?= e(currentUserName()) ?></div>
                 <div class="role"><?= e($roleLabel) ?></div>
@@ -175,7 +189,7 @@ $userInitials = $initials(currentUserName() ?: 'User');
                 </a>
                 <div class="dropdown">
                     <button class="user-chip dropdown-toggle" data-bs-toggle="dropdown" aria-expanded="false">
-                        <span class="avatar"><?= e($userInitials) ?></span>
+                        <?= $avatarHtml ?>
                         <span class="d-none d-sm-inline"><?= e(currentUserName()) ?></span>
                     </button>
                     <ul class="dropdown-menu dropdown-menu-end">

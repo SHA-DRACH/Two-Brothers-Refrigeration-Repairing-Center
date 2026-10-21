@@ -436,3 +436,16 @@ function uploadedFileList(string $field): array
     }
     return $list;
 }
+
+/* ================================================================== *
+ * PROFILE PICTURES (administrators)
+ * ================================================================== */
+
+const AVATAR_DIR       = APP_ROOT . DIRECTORY_SEPARATOR . 'uploads' . DIRECTORY_SEPARATOR . 'avatars';
+const AVATAR_MAX_BYTES = 3 * 1024 * 1024;   // 3 MB
+
+/** Public URL of a stored profile picture. */
+function avatarUrl(string $stored): string
+{
+    return url('uploads/avatars/' . rawurlencode($stored));
+}

@@ -276,6 +276,22 @@ writeFileSync(script, '<?php echo "x"; ?>');
     r = await admin.post('admin/contracts.php', { action: 'delete', id: contractId });
     check('TC-72', 'Deleting the contract removes it from the public page', !(await guest.request('contracts.php')).text.includes('Regression contract'), flash(r));
 
+    area('Administrator profile picture');
+    r = await admin.post('admin/profile.php', { action: 'avatar' }, { profilepic: { path: png, name: 'me.png', type: 'image/png' } });
+    check('TC-78', 'Administrator uploads a profile picture', /profile picture has been updated/.test(flash(r)), flash(r));
+    const avatarSrc = (r.text.match(/<img class="avatar" src="([^"]+uploads\/avatars\/[a-f0-9]{32}\.png)"/) || [])[1];
+    check('TC-79', 'The picture replaces the initials in the sidebar and top bar', !!avatarSrc, 'no avatar image in header');
+    const pic = avatarSrc ? await guest.request(avatarSrc.replace(/^.*?uploads\//, 'uploads/')) : { status: 0, type: '' };
+    check('TC-80', 'The stored picture is served as an image', pic.status === 200 && pic.type.startsWith('image/'), `${pic.status} ${pic.type}`);
+    r = await admin.post('admin/profile.php', { action: 'avatar' }, { profilepic: { path: disguised, name: 'me.png', type: 'image/png' } });
+    check('TC-81', 'A script disguised as a .png picture is rejected', /does not match|not accepted/.test(flash(r)), flash(r));
+    r = await tech.request('technician/profile.php');
+    check('TC-82', 'Technician profile does not offer a profile picture', !r.text.includes('id="profile-picture"'), 'avatar card shown');
+    r = await admin.post('admin/profile.php', { action: 'removeavatar' });
+    const gone = avatarSrc ? await guest.request(avatarSrc.replace(/^.*?uploads\//, 'uploads/'), { follow: false }) : { status: 404 };
+    check('TC-83', 'Removing the picture restores the initials and deletes the file',
+          /has been removed/.test(flash(r)) && !/<img class="avatar"/.test(r.text) && gone.status === 404, `${flash(r)} / file ${gone.status}`);
+
     area('Password management and sign-out');
     r = await cust.post('customer/change-password.php', { currentpassword: 'Test1234', newpassword: 'Newpass123', confirmpassword: 'Newpass123' });
     check('TC-73', 'Change password with the correct current password', /password has been changed/.test(r.text), flash(r));

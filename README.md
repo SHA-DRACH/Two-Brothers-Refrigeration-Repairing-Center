@@ -18,7 +18,7 @@ start "" "http://localhost/AC%20repairing%20system/install.php"
 
 4. Press **Install the database**. The `acrms` database, all sixteen tables and the seed data are created.
 
-   **Upgrading an earlier installation?** Import `database/upgrade-v2.sql` (documents, home-page media) and then `database/upgrade-v3.sql` (past contracts) through phpMyAdmin. Existing data is untouched.
+   **Upgrading an earlier installation?** Import `database/upgrade-v2.sql` (documents, home-page media), `database/upgrade-v3.sql` (past contracts) and `database/upgrade-v4.sql` (administrator profile picture) through phpMyAdmin. Existing data is untouched.
 
    **Demonstration data (optional):** `database/sample-test-data.sql` adds clearly-labelled fictitious customers and requests in every status. Use it only on a test database.
 5. **Delete `install.php`** once installation has completed.
@@ -176,7 +176,7 @@ Two causes, both already mitigated:
 node tests/regression-test.mjs
 ```
 
-Runs 77 end-to-end checks through HTTP (workflow, access control, uploads, media, contracts, passwords). It creates test records, so run it against a test database. Requires Node.js 20+.
+Runs 83 end-to-end checks through HTTP (workflow, access control, uploads, media, contracts, profile picture, passwords). It creates test records, so run it against a test database. Requires Node.js 20+.
 
 ## 12. Browser support
 

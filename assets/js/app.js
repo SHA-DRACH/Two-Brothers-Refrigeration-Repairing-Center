@@ -277,6 +277,14 @@
                  .on("dragleave drop", function () { $zone.removeClass("is-over"); });
         });
 
+        /* ----- Profile picture preview ------------------------------ */
+        $("#profilepic").on("change", function () {
+            var f = this.files && this.files[0];
+            if (!f || f.type.indexOf("image/") !== 0) { return; }
+            $("#avatarInitials").addClass("d-none");
+            $("#avatarPreview").attr("src", URL.createObjectURL(f)).removeClass("d-none");
+        });
+
         /* ----- Upload buttons show progress state ------------------- */
         $("form[data-upload-form]").on("submit", function () {
             if (this.checkValidity && !this.checkValidity()) { return; }

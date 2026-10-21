@@ -4,6 +4,8 @@
 !/uploads/documents/.htaccess
 /uploads/media/*
 !/uploads/media/.htaccess
+/uploads/avatars/*
+!/uploads/avatars/.htaccess
 
 # Output of the most recent regression run
 /tests/last-run.json

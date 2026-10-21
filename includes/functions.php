@@ -241,6 +241,7 @@ function loginUser(string $role, array $user): void
         'id'    => (int) $user['id'],
         'name'  => $user['adminname'] ?? $user['techname'] ?? $user['fullname'] ?? 'User',
         'email' => $user['email'] ?? '',
+        'avatar' => $user['profilepic'] ?? null,
         'since' => time(),
     ];
     logActivity($role, (int) $user['id'], 'login', 'Successful sign-in');
