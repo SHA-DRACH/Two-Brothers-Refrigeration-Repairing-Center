@@ -303,9 +303,7 @@ const doc = new Document({
   sections: [
     { properties: pageProps(), children: titlePage },
     { properties: pageProps(NumberFormat.LOWER_ROMAN, 2), footers: { default: pageFooter }, children: frontMatter },
-    { properties: pageProps(NumberFormat.DECIMAL, 1), footers: { default: pageFooter }, children: [...body,
-      new Paragraph({ heading: HeadingLevel.HEADING_1, pageBreakBefore: true, alignment: AlignmentType.CENTER, children: [new TextRun('REFERENCES')] }),
-      ...refs] },
+    { properties: pageProps(NumberFormat.DECIMAL, 1), footers: { default: pageFooter }, children: [...body, ...refs] },
   ],
 });
 

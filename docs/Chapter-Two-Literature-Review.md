@@ -103,6 +103,8 @@ A number of computerised systems already address maintenance and field-service m
 | Preventive maintenance scheduling | Comprehensive | Provided | Provided | Not in current scope |
 | Spare parts inventory | Comprehensive | Provided | Provided | Not in current scope |
 | Reporting | Advanced analytics | Dashboard and export | Dashboard and export | Date-range and status reports |
+| Job documents and photographs | Attachments for internal staff | Attachments for internal staff | Usually provided | Provided for staff and customers, with per-document access rules |
+| Public website managed by the business | Not provided | Not provided | Sometimes a booking page | Provided: images, welcome video, past contracts, logo, colours and text |
 | Cost to the organisation | Very high | Recurring subscription in foreign currency | Recurring subscription in foreign currency | One-off development; open-source stack |
 | Training requirement | Very high | Moderate | Moderate | Low |
 | Data ownership and location | Varies | External servers | External servers | Local, under organisational control |

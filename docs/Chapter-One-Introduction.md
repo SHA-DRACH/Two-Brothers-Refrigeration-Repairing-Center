@@ -121,7 +121,7 @@ The value of this study is best understood by considering what changes for each 
 
 The study covers the analysis of the existing repair and maintenance management processes at Two Brothers Refrigeration Repairing Center, Liberia, and the design, implementation and testing of a web-based system to replace those processes. Functionally, the implemented system covers the following areas.
 
-*Customer management* comprises online self-registration by customers, secure authentication, maintenance of customer profile information, password change and password recovery, and the administrator's ability to view and manage registered customer records.
+*Customer management* comprises online self-registration by customers, secure authentication, maintenance of customer profile information including an optional profile picture, password change and password recovery, and the administrator's ability to view and manage registered customer records.
 
 *Service request management* comprises the submission of service requests by registered customers through an online form capturing contact details, service location, air conditioner brand, service type, description of the reported problem and preferred service information; the administrator's review of submitted requests; and the progression of each request through defined status values from new through assigned and in progress to completed or cancelled.
 
@@ -141,7 +141,7 @@ The study covers the analysis of the existing repair and maintenance management 
 
 *Document management* comprises the uploading, viewing, downloading and deletion of documents by all three roles — warranty cards, purchase receipts and photographs of faults by customers; service reports, photographs of work and parts receipts by technicians; and invoices, quotations, agreements and policies by administrators — with each document optionally attached to a service request and visible only to the people entitled to see it.
 
-*Public website content* comprises the editable About Us and Contact Us pages, a home page whose hero slideshow and photo gallery are drawn from images uploaded by the administrator, a one-minute welcome video that the administrator may replace, and a showcase of past contracts with their photographs.
+*Public website content* comprises the editable About Us and Contact Us pages, a home page whose hero slideshow and photo gallery are drawn from images uploaded by the administrator, a one-minute welcome video that the administrator may replace, a showcase of past contracts with their photographs, and site settings through which the administrator changes the logo, browser icon, site name, tagline, brand colour, home-page headline, footer text and social-media links.
 
 Technologically, the scope is limited to a web application implemented in PHP with a MySQL database, using HTML, CSS, JavaScript, AJAX, jQuery, Bootstrap and the AOS (Animate On Scroll) library in a responsive presentation layer, developed and deployed on the XAMPP stack and tested in the Google Chrome, Mozilla Firefox, Microsoft Edge and Opera browsers.
 

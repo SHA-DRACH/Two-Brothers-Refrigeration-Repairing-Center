@@ -10,7 +10,7 @@ The chapter follows the conventional sequence of the software development life c
 
 The development followed an iterative variant of the waterfall model: requirements were derived from the Chapter Three analysis, the design models below were produced, the system was implemented module by module, and each module was tested as it was completed, with defects returned to design where necessary. The testing itself is reported in Chapter Five.
 
-Throughout the chapter, the description refers to the system as actually implemented. No feature is described that has not been built, and the exclusions stated in Section 1.6.2 — no payment processing, no native mobile application, no notifications, no inventory control, no preventive maintenance scheduling — hold without qualification. In addition to the core service-management functions, the implemented system includes a document module, through which all three roles upload and share the files belonging to a job, and a set of website-content functions through which the administrator manages the home page's images, its one-minute welcome video and a showcase of past contracts.
+Throughout the chapter, the description refers to the system as actually implemented. No feature is described that has not been built, and the exclusions stated in Section 1.6.2 — no payment processing, no native mobile application, no notifications, no inventory control, no preventive maintenance scheduling — hold without qualification. In addition to the core service-management functions, the implemented system includes a document module, through which all three roles upload and share the files belonging to a job, a set of website-content functions through which the administrator manages the home page's images, its one-minute welcome video, a showcase of past contracts and the site's identity and appearance, and a profile picture for every user.
 
 ---
 
@@ -61,6 +61,8 @@ Functional requirements state what the system must do. They are presented by mod
 | FR-A34 | The system shall allow the administrator to view, filter, search, download and delete every document in the system, and to mark a document as staff-only so that it is hidden from the customer. | P3, P12 |
 | FR-A35 | The system shall allow the administrator to upload, caption, order, hide and delete the images of the home page's hero slideshow and photo gallery, and to replace the home page's welcome video and its cover image. | — |
 | FR-A36 | The system shall allow the administrator to record past contracts — title, client, sector, location, completion date and description — with any number of photographs, and to show, hide, edit or delete each contract. | — |
+| FR-A37 | The system shall allow the administrator to change the site logo, browser icon, site name, tagline and brand colour, the home page headline, highlighted words and introduction, the footer description and the social-media links, and shall apply them to every page without any change to the code. | — |
+| FR-A38 | The system shall allow the administrator to upload, change and remove a profile picture shown in the panel's sidebar and top bar. | — |
 
 **Table 4.2: Technician Functional Requirements**
 
@@ -85,6 +87,7 @@ Functional requirements state what the system must do. They are presented by mod
 | FR-T17 | The system shall allow the technician to sign out, destroying the session. | P12 |
 | FR-T18 | The system shall allow the technician to upload service reports, photographs of work, parts receipts and inspection checklists to a request assigned to that technician, optionally marked staff-only. | P1, P8, P13 |
 | FR-T19 | The system shall show the technician every document attached to the requests assigned to that technician, including photographs supplied by the customer, and no others. | P8, P12 |
+| FR-T20 | The system shall allow the technician to upload, change and remove a profile picture, which is also shown to the administrator on the dashboard and to customers whose requests the technician is assigned. | — |
 
 **Table 4.3: Customer Functional Requirements**
 
@@ -108,6 +111,7 @@ Functional requirements state what the system must do. They are presented by mod
 | FR-C16 | The system shall allow the customer to sign out, destroying the session. | P12 |
 | FR-C17 | The system shall allow the customer to upload warranty cards, purchase receipts, photographs of the unit or fault and previous service records, either to their account or attached to one of their own requests. | P1, P2, P10 |
 | FR-C18 | The system shall show the customer their own documents, documents shared with them by the centre, and the non-staff-only documents attached to their requests, and shall refuse access to any other document. | P10, P12 |
+| FR-C19 | The system shall allow the customer to upload, change and remove a profile picture. | — |
 
 **Public (unauthenticated) requirements**
 
@@ -122,6 +126,7 @@ Functional requirements state what the system must do. They are presented by mod
 | FR-P07 | The system shall present on the home page a one-minute welcome video introducing the centre, its services and the request process. | — |
 | FR-P08 | The system shall present a Past Contracts page, and a section of the home page, showing completed contracts with a photo viewer for each. | — |
 | FR-P09 | The system shall present a photo gallery drawn from images uploaded by the administrator, viewable enlarged. | — |
+| FR-P10 | The system shall present the public site with the logo, browser icon, name, tagline, colour and text set by the administrator, falling back to the built-in identity where none is set. | — |
 
 ### 4.2.2 Non-Functional Requirements
 
@@ -151,7 +156,7 @@ Functional requirements state what the system must do. They are presented by mod
 | NFR-21 | Security | Every uploaded file shall be checked for size, extension and actual content type before it is kept; it shall be stored under a random name; and private documents shall never be served directly by the web server. |
 | NFR-22 | Usability | Content shall be revealed with gentle scroll animation (AOS), which shall be disabled automatically for users whose system requests reduced motion, and content shall remain visible if scripting is unavailable. |
 | NFR-23 | Usability | On screens of every size the panel sidebar shall remain fixed in place while the page content scrolls; long menus shall scroll within the sidebar itself. |
-| NFR-20 | Availability | The system shall depend on no external service whatsoever. Bootstrap, Bootstrap Icons and jQuery are served from the application`s own `assets/vendor` folder, so the interface renders identically whether or not the host has internet access. |
+| NFR-20 | Availability | The system shall depend on no external service whatsoever. Bootstrap, Bootstrap Icons, jQuery, AOS, the typeface and the default welcome video are served from the application's own `assets` folder, so the interface renders identically whether or not the host has internet access. |
 
 ---
 
@@ -289,6 +294,10 @@ Section 3.5 found that the paper system kept no copy of anything a customer brou
 **Who sees what.** The administrator sees every document. The uploader always sees their own files. A file attached to a request is seen by the customer who owns the request (unless it is staff-only) and by the technician assigned to it. A general file is seen only by the account it was shared with. These rules are enforced on the server for listing and again for every download, so that knowing a document's number confers no access.
 
 **Home page media.** The *Home Page Media* screen has three tabs. *Hero images* supplies the full-screen background slideshow at the top of the home page; *Gallery* supplies the captioned photo gallery; *Welcome video* holds the one-minute introduction video and its cover image. Each item can be retitled, re-ordered, hidden or deleted, and the public page uses the built-in illustrations and the built-in welcome video until the administrator uploads replacements.
+
+**Site settings.** The *Site Settings* screen gathers the site's identity and appearance in one place. The administrator uploads a logo — shown in the navigation bar, the footer, the sign-in screens and the panel sidebar in place of the standard snowflake mark — and a browser icon; edits the site name and tagline; chooses a brand colour, from which the interface derives the lighter and darker shades used by buttons, links and highlights, so that the whole site is re-coloured from one value; and edits the home page headline (with the words to be highlighted), its introduction, the footer description and the Facebook, WhatsApp and Instagram links shown as icons in the footer. Every value has a default reproducing the delivered design, so nothing changes until the administrator saves, and removing the logo restores the standard mark.
+
+**Profile pictures.** The *My Profile* screen of every role carries a *Profile picture* card with a preview, an upload or change control and a remove button. The picture replaces the user's initials in the sidebar and the top bar; a technician's picture is also shown beside their name in the administrator's workload list and on the *Assigned technician* card of the customer's request, so customers can recognise the person who will arrive.
 
 **Past contracts.** The *Past Contracts* screen records completed contracts with their client, sector, location, completion date and description, and accepts several photographs at once; the first photograph is the cover and any other may be promoted to cover. Visible contracts appear on a public Past Contracts page, filterable by sector, and the three most recent appear on the home page. Each opens a photo viewer with a carousel and thumbnails.
 
@@ -671,7 +680,7 @@ The use case model shows what each actor can do with the system. Three actors ar
 
 ## 4.6 Entity Relationship Diagram
 
-The entity relationship diagram models the data the system stores and the associations between the entities. Sixteen entities are implemented. The ten that participate in foreign-key relationships are shown below; `tblpages`, `tblenquiry`, `tblactivitylog`, `tblpartners`, `tblmedia` and — logically rather than by foreign key — the uploader and sharing columns of `tbldocuments` stand independently.
+The entity relationship diagram models the data the system stores and the associations between the entities. Seventeen entities are implemented. The ten that participate in foreign-key relationships are shown below; `tblpages`, `tblenquiry`, `tblactivitylog`, `tblpartners`, `tblmedia`, `tblsettings` and — logically rather than by foreign key — the uploader and sharing columns of `tbldocuments` stand independently.
 
 **Figure 4.7: Entity Relationship Diagram**
 
@@ -731,6 +740,9 @@ The entity relationship diagram models the data the system stores and the associ
   └────────────────────────┘         tblactivitylog (PK id, actorrole, actorid, action, details, ip)
                                      tblpartners    (PK id, partnername, category, location, isverified)
                                      tblmedia       (PK id, kind, title, caption, storedname, sortorder)
+                                     tblsettings    (PK settingkey, settingvalue, updationdate)
+
+  Profile pictures: tbladmin, tbltechnician and tblusers each carry a profilepic column.
 
   Document and showcase entities:
     tblrequest 1 ──────────── M tbldocuments      (FK requestid; uploaderrole, uploaderid,
@@ -767,7 +779,7 @@ The one deliberate departure is `tblrequest.contactperson`, `contactnumber`, `se
 
 ## 4.7 Database Design
 
-The physical database is named `acrms` and comprises sixteen InnoDB tables using the `utf8mb4` character set. InnoDB was chosen because it is the only widely available MySQL engine that enforces foreign key constraints, and referential integrity is central to the design.
+The physical database is named `acrms` and comprises seventeen InnoDB tables using the `utf8mb4` character set. InnoDB was chosen because it is the only widely available MySQL engine that enforces foreign key constraints, and referential integrity is central to the design.
 
 **Table 4.8: `tbladmin` — system administrators**
 
@@ -778,6 +790,7 @@ The physical database is named `acrms` and comprises sixteen InnoDB tables using
 | username | VARCHAR(50) NOT NULL | UQ | Alternative sign-in identifier |
 | email | VARCHAR(120) NOT NULL | UQ | Sign-in identifier and recovery address |
 | mobile | VARCHAR(20) | | Contact telephone number |
+| profilepic | VARCHAR(80) | | Random stored name of the profile picture |
 | password | VARCHAR(255) NOT NULL | | Bcrypt hash of the password |
 | securityans | VARCHAR(255) | | Bcrypt hash of the security answer |
 | creationdate | TIMESTAMP DEFAULT CURRENT_TIMESTAMP | | When the account was created |
@@ -793,6 +806,7 @@ The physical database is named `acrms` and comprises sixteen InnoDB tables using
 | mobile | VARCHAR(20) NOT NULL | | Contact telephone number |
 | specialization | VARCHAR(150) | | Types of work the technician is qualified for |
 | address | VARCHAR(255) | | Technician's address |
+| profilepic | VARCHAR(80) | | Random stored name of the profile picture |
 | password | VARCHAR(255) NOT NULL | | Bcrypt hash of the password |
 | securityans | VARCHAR(255) | | Bcrypt hash of the security answer |
 | status | TINYINT(1) NOT NULL DEFAULT 1 | | 1 = active, 0 = disabled |
@@ -809,6 +823,7 @@ The physical database is named `acrms` and comprises sixteen InnoDB tables using
 | mobile | VARCHAR(20) NOT NULL | | Contact telephone number |
 | address | VARCHAR(255) | | Customer's address; pre-fills the request form |
 | city | VARCHAR(80) | | City or town |
+| profilepic | VARCHAR(80) | | Random stored name of the profile picture |
 | password | VARCHAR(255) NOT NULL | | Bcrypt hash of the password |
 | securityans | VARCHAR(255) | | Bcrypt hash of the security answer |
 | status | TINYINT(1) NOT NULL DEFAULT 1 | | 1 = active, 0 = disabled |
@@ -1007,7 +1022,17 @@ discipline that Section 3.2 applies to the organisation's own history.
 | sortorder | INT(11) NOT NULL DEFAULT 0 | | Order; the first photograph is the cover |
 | uploaddate | TIMESTAMP DEFAULT CURRENT_TIMESTAMP | | When it was uploaded |
 
-Files themselves are kept on disk rather than in the database: private documents in `uploads/documents`, which the web server is configured to refuse outright, and public images and video in `uploads/media`, where script execution is disabled. The tables hold only the metadata and the random stored name. This keeps the database small enough to back up easily and lets the web server stream large video files efficiently.
+**Table 4.17g: `tblsettings` — site identity and appearance**
+
+| Field | Data type | Key | Description |
+|---|---|---|---|
+| settingkey | VARCHAR(60) NOT NULL | PK | Name of the setting, e.g. `site_name`, `logo`, `brand_color`, `hero_title` |
+| settingvalue | TEXT | | The value; for the logo and browser icon, the random stored file name |
+| updationdate | TIMESTAMP ON UPDATE CURRENT_TIMESTAMP | | When the setting was last changed |
+
+A key–value table was chosen for the settings because they are few, are read together on every page and are added to over time; a new setting needs a default in the code but no change to the database structure.
+
+Files themselves are kept on disk rather than in the database: private documents in `uploads/documents`, which the web server is configured to refuse outright, public images, video, the logo and the browser icon in `uploads/media`, and profile pictures in `uploads/avatars`; script execution is disabled in both public folders. The tables hold only the metadata and the random stored name. This keeps the database small enough to back up easily and lets the web server stream large video files efficiently.
 
 **Table 4.18: Service Request Status Codes**
 
@@ -1060,6 +1085,7 @@ The system implements the classical **three-layer architecture**, in which prese
  ║   admin/ technician/ customer/   the three role modules                      ║
  ║   ajax/                  JSON and HTML-fragment endpoints                    ║
 ║   includes/uploads.php   file validation, storage and document access rules  ║
+║   includes/site.php      site settings, brand block and colour theme         ║
 ║   documents/download.php permission-checked delivery of private documents    ║
  ║                                                                              ║
  ║   Business rules enforced here:                                              ║
@@ -1079,7 +1105,7 @@ The system implements the classical **three-layer architecture**, in which prese
  ║                                                                              ║
  ║   MySQL / MariaDB, database `acrms`, InnoDB, utf8mb4                         ║
  ║                                                                              ║
- ║   16 tables · foreign key constraints · unique constraints ·                 ║
+ ║   17 tables · foreign key constraints · unique constraints ·                 ║
  ║   indexes on filtered columns · ACID transactions                            ║
  ║                                                                              ║
  ║   Integrity enforced here:                                                   ║
@@ -1177,27 +1203,37 @@ The interface follows three principles derived from Section 4.2.2 and from the T
 
 **Reports.** A control bar selects the report and the date range; a summary panel of derived figures sits above a detail table; a footer records who generated the report and when. A print control is provided on every report, and the print stylesheet suppresses navigation, sidebar and buttons so that the printed output is a clean document suitable for filing or saving as PDF.
 
-**Profile management.** One shared screen serves all three roles, rendering the fields appropriate to each. Alongside it sit the account summary and a note explaining that passwords are stored only as hashes and cannot be read by anyone, including the administrator — stated because users reasonably want to know what becomes of the credential they supply.
+**Profile management.** One shared screen serves all three roles, rendering the fields appropriate to each, with a *Profile picture* card above the account summary. Choosing a file shows it immediately in the circular preview before it is uploaded. Alongside it sit the account summary and a note explaining that passwords are stored only as hashes and cannot be read by anyone, including the administrator — stated because users reasonably want to know what becomes of the credential they supply.
+
+**Figure 4.22: Customer’s My Profile screen with a profile picture**
+
+![Figure](figures/ui-profile.png)
+
+**Site Settings.** The settings screen places the logo and browser-icon cards, each with its current image on a chequered background and upload, replace and remove controls, beside a single form grouped into *Identity* (name, tagline and a colour picker with a reset to the original blue), *Home page* (headline, highlighted words and introduction) and *Footer and social media*. A preview shows how the brand will look in the navigation bar, and links at the foot of the form point to the screens where contact details and home-page images are edited, so the administrator is not left wondering where other content lives.
+
+**Figure 4.23: Site Settings screen**
+
+![Figure](figures/ui-admin-settings.png)
 
 **Public home page.** The public site carries the organisation's presentation to customers who have not yet registered, and its design was treated accordingly. A full-screen hero section opens the page: the background is a slideshow of the images uploaded by the administrator, cross-fading every six and a half seconds with indicator bars for manual control, beneath a dark gradient that keeps the headline legible over any photograph. Over it sit the headline, the primary calls to action — *Book a Service* and *Watch Welcome Video* — and a card with an inline request-tracking form and live figures for services, brands and technicians, so that a returning customer with a service number need go no further. The navigation bar is transparent over the hero and turns solid as the page scrolls.
 
-**Figure 4.22: Home page hero with the image slideshow and tracking card**
+**Figure 4.24: Home page hero with the image slideshow and tracking card**
 
 ![Figure](figures/ui-home-hero.png)
 
 Below the hero, a strip of live figures — jobs completed, active technicians, brands serviced and round-the-clock booking — counts up as it scrolls into view. The **welcome video** section follows: a sixty-second video introducing the centre, its services, the four-step request process and online tracking, presented in a frame with a cover image, a play button and its duration, playing only when the visitor chooses to play it so that no data is consumed unasked. The remaining sections present the services offered, the four-step workflow, the system's capabilities, a **photo gallery** whose images open enlarged in a viewer, the **past contracts** showcase, a scrolling band of the brands serviced, the partner store directory and a closing call to action. Inner public pages — About Us, Contact Us, Past Contracts and request tracking — carry a shorter banner with a breadcrumb, so that the site reads as one design; the tracking page shows a request's progress as a four-step indicator above its timeline.
 
-**Figure 4.23: Welcome video section of the home page**
+**Figure 4.25: Welcome video section of the home page**
 
 ![Figure](figures/ui-home-video.png)
 
-**Figure 4.24: Public request tracking page showing the four-step progress indicator**
+**Figure 4.26: Public request tracking page showing the four-step progress indicator**
 
 ![Figure](figures/ui-track.png)
 
 **Animation and responsiveness.** Sections, cards and headings are revealed as they scroll into view using the AOS (Animate On Scroll) library — fading up, sliding in from the side or zooming slightly, with short staggered delays across rows of cards. The effect is applied once per element and kept brief (0.7 seconds) so that it guides the eye without delaying reading. It is disabled automatically when the user's device requests reduced motion, and the page is styled so that all content remains visible if scripting is unavailable. Every layout is built on the Bootstrap grid and was checked from a 375-pixel phone width upward; horizontal overflow is clipped so that sideways scrolling never appears on a phone.
 
-**Figure 4.25: Home page at phone width (390 pixels)**
+**Figure 4.27: Home page at phone width (390 pixels)**
 
 ![Figure](figures/ui-home-mobile.png)
 
@@ -1229,7 +1265,7 @@ Security was treated as a design property rather than an addition. The measures 
 
 **Cross-site request forgery prevention.** A cryptographically random token is generated per session and embedded in every state-changing form. Submissions are verified with `hash_equals()`, a timing-safe comparison, and a request failing verification is rejected with HTTP 403 (Forbidden) and an explanatory message rather than being silently processed.
 
-**File upload security.** Uploads are the most direct route by which an attacker might place a harmful file on a server, so every file is checked three ways before it is kept: its size against a per-type limit (10 MB for documents, 8 MB for images, 38 MB for video); its extension against an allow-list (PDF, Word, Excel, CSV, text, JPEG, PNG and WebP for documents; images only for the gallery, hero and contracts; MP4 and WebM for video); and its actual content type, detected from the file's bytes by PHP's `finfo`, which must agree with the extension — so a script renamed `invoice.pdf` is refused. Accepted files are stored under a random 32-character name, so a user can neither choose the name on disk nor overwrite another file, and the original name is kept only in the database. Private documents live in a folder the web server refuses to serve at all; they are delivered only by `documents/download.php`, which re-applies the access rules of Section 4.3.5 on every request and sends the file with `X-Content-Type-Options: nosniff`. The public media folder has script execution disabled, so even a file that somehow arrived there could not be run. Attempts to open a document without permission are recorded in the activity log.
+**File upload security.** Uploads are the most direct route by which an attacker might place a harmful file on a server, so every file is checked three ways before it is kept: its size against a per-type limit (10 MB for documents, 8 MB for images, 38 MB for video, 3 MB for profile pictures, 2 MB for the logo and browser icon); its extension against an allow-list (PDF, Word, Excel, CSV, text, JPEG, PNG and WebP for documents; images only for the gallery, hero and contracts; MP4 and WebM for video); and its actual content type, detected from the file's bytes by PHP's `finfo`, which must agree with the extension — so a script renamed `invoice.pdf` is refused. Accepted files are stored under a random 32-character name, so a user can neither choose the name on disk nor overwrite another file, and the original name is kept only in the database. Private documents live in a folder the web server refuses to serve at all; they are delivered only by `documents/download.php`, which re-applies the access rules of Section 4.3.5 on every request and sends the file with `X-Content-Type-Options: nosniff`. The public media and profile-picture folders have script execution disabled, so even a file that somehow arrived there could not be run. Vector (SVG) images are deliberately not accepted for the logo or pictures, because an SVG file can carry script. When a profile picture, logo or icon is replaced or removed, the old file is deleted from disk. Links entered in Site Settings must be complete `https://` addresses, which excludes `javascript:` links, and the brand colour must be a six-digit hexadecimal value before it is written into the page's style. Attempts to open a document without permission are recorded in the activity log.
 
 **Access control and data protection.** Beyond role separation: the public tracking page returns progress information only and never the customer's name, e-mail address or telephone number; error messages on sign-in do not distinguish an unknown account from a wrong password; deletion of records carrying history is refused in favour of disabling; and the activity log records sign-ins, failed sign-ins, assignments, status changes, profile updates and password events with actor, action, detail, IP address and timestamp — the audit trail that paper records cannot provide.
 
@@ -1265,12 +1301,12 @@ Security was treated as a design property rather than an addition. The measures 
 
 **Why this stack.** PHP and MySQL were selected for reasons that follow directly from the case organisation's circumstances rather than from technical preference. Both are free and open source, so the organisation incurs no licensing cost — decisive for an enterprise of this size, and the principal weakness identified in the commercial alternatives reviewed in Section 2.5. Both run on the XAMPP stack, which installs as a single package and requires no server administration expertise. Both are the most widely known web technologies in the region, so local support is obtainable and a future developer can maintain the system. And PHP 8 provides, in its standard library, the specific security primitives the design requires — `password_hash()`, `password_verify()`, `hash_equals()`, `filter_var()` and PDO prepared statements — so that no third-party dependency is needed for any security control.
 
-**Code organisation.** The application comprises sixty-eight PHP files organised by responsibility. `config/` holds configuration and the database layer. `includes/` holds the shared helper library, the public and panel layouts, the role-driven sidebar, and the two screens shared by all three roles — profile and password change — which are parameterised by role and table so that one implementation serves three modules. `auth/`, `admin/`, `technician/` and `customer/` hold the role modules. `ajax/` holds the three asynchronous endpoints. `documents/` holds the permission-checked download script, and `includes/uploads.php` the file validation, storage and access rules shared by the document, media and contract screens. `uploads/` holds the stored files. `assets/` holds the stylesheet, the script, the self-hosted libraries, the built-in artwork and the default welcome video. `tests/` holds the regression suite. `database/` holds the schema and seed data, and `install.php` at the root creates the database in one step.
+**Code organisation.** The application comprises seventy PHP files organised by responsibility. `config/` holds configuration and the database layer. `includes/` holds the shared helper library, the public and panel layouts, the role-driven sidebar, and the two screens shared by all three roles — profile and password change — which are parameterised by role and table so that one implementation serves three modules. `auth/`, `admin/`, `technician/` and `customer/` hold the role modules. `ajax/` holds the three asynchronous endpoints. `documents/` holds the permission-checked download script, `includes/uploads.php` the file validation, storage and access rules shared by the document, media, contract and profile-picture screens, and `includes/site.php` the site settings used by every layout. `uploads/` holds the stored files. `assets/` holds the stylesheet, the script, the self-hosted libraries, the built-in artwork and the default welcome video. `tests/` holds the regression suite. `database/` holds the schema and seed data, and `install.php` at the root creates the database in one step.
 
 Three conventions keep the codebase consistent. Every page includes `includes/functions.php`, which transitively loads configuration and the database layer, so no page manages its own bootstrapping. Every database access goes through one of five helpers — `q()`, `fetchOne()`, `fetchAll()`, `fetchValue()` and `countRows()` — each of which takes bound parameters, which is what makes the guarantee in Section 4.10 verifiable by inspection. And every page sets `$pageTitle` and `$activeMenu` before including the layout, so navigation state is handled in one place.
 
 **Implementation sequence.** The system was built in the order in which its parts depend on one another. The database schema was created first, since every module reads from it. The configuration, database layer and helper library followed, establishing the security primitives before any page could be written in a way that bypassed them. The layouts were built next, then the authentication module, since every subsequent module depends on the session it establishes. The three role modules were then implemented in the order in which data flows through them — customer request submission, administrator assignment, technician recording — so that each could be tested against real data produced by the preceding one. The AJAX endpoints and the installer were completed last.
 
-**Verification during implementation.** Every file was checked for syntax errors as it was written. On completion, the whole application was exercised end to end through its HTTP interface by an automated regression suite, kept with the project as `tests/regression-test.mjs` so that it can be re-run after any change. The suite registers a customer, signs in, submits a service request, assigns it as administrator, records and completes it as technician, and verifies that the customer can then see the repair record and charge. It confirms that unauthenticated visitors are redirected, that each role is refused the others' pages, that a forged CSRF token is rejected, that a request cannot be completed before a repair record exists, that the public tracking page does not disclose the customer's e-mail address, and that the AJAX endpoints refuse unauthenticated callers; it uploads documents as customer and technician and checks every access rule, uploads and removes home page media, records and deletes a past contract, and exercises password change and recovery. Seventy-seven checks are executed and all pass. The results are reported in full in Chapter Five.
+**Verification during implementation.** Every file was checked for syntax errors as it was written. On completion, the whole application was exercised end to end through its HTTP interface by an automated regression suite, kept with the project as `tests/regression-test.mjs` so that it can be re-run after any change. The suite registers a customer, signs in, submits a service request, assigns it as administrator, records and completes it as technician, and verifies that the customer can then see the repair record and charge. It confirms that unauthenticated visitors are redirected, that each role is refused the others' pages, that a forged CSRF token is rejected, that a request cannot be completed before a repair record exists, that the public tracking page does not disclose the customer's e-mail address, and that the AJAX endpoints refuse unauthenticated callers; it uploads documents as customer and technician and checks every access rule, uploads and removes home page media, records and deletes a past contract, sets and removes a profile picture for each role, changes the site settings and logo and restores them, and exercises password change and recovery. Ninety-three checks are executed and all pass. The results are reported in full in Chapter Five.
 
-**Deployment.** Installation requires the project folder to be placed in the web root, Apache and MySQL to be started, and `install.php` to be opened once in a browser. The installer creates the database, builds all sixteen tables, loads the reference data — eleven brands and ten service types — creates the page content, and seeds an administrator, three technician accounts and one demonstration customer. Alternatively `database/acrms.sql` may be imported through phpMyAdmin, with identical results. The application derives its own base URL at runtime, so it functions correctly regardless of the folder name it is installed under, including names containing spaces. An existing installation of the earlier version is brought up to date by importing `database/upgrade-v2.sql` and `database/upgrade-v3.sql`, which add the document, media and contract tables without touching existing data. The optional `database/sample-test-data.sql` loads clearly-labelled fictitious requests for demonstration and testing. The only configuration a deployer must consider is the database password in `config/config.php`, and the `APP_DEBUG` flag, which must be turned off before the system leaves the development machine.
+**Deployment.** Installation requires the project folder to be placed in the web root, Apache and MySQL to be started, and `install.php` to be opened once in a browser. The installer creates the database, builds all seventeen tables, loads the reference data — eleven brands and ten service types — creates the page content, and seeds an administrator, three technician accounts and one demonstration customer. Alternatively `database/acrms.sql` may be imported through phpMyAdmin, with identical results. The application derives its own base URL at runtime, so it functions correctly regardless of the folder name it is installed under, including names containing spaces. An existing installation of the earlier version is brought up to date by importing `database/upgrade-v2.sql` to `database/upgrade-v5.sql` in order, which add the document, media, contract and settings tables and the profile-picture columns without touching existing data. The optional `database/sample-test-data.sql` loads clearly-labelled fictitious requests for demonstration and testing. The only configuration a deployer must consider is the database password in `config/config.php`, and the `APP_DEBUG` flag, which must be turned off before the system leaves the development machine.
