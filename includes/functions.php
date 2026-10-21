@@ -82,10 +82,10 @@ function statusBadge(int $status): string
     return STATUS_BADGES[$status] ?? 'secondary';
 }
 
-/** Render a status as a Bootstrap badge. */
+/** Render a status as a tinted pill (colour plus words, never colour alone). */
 function statusPill(int $status): string
 {
-    return '<span class="badge text-bg-' . statusBadge($status) . '">' . e(statusLabel($status)) . '</span>';
+    return '<span class="status-pill status-' . $status . '">' . e(statusLabel($status)) . '</span>';
 }
 
 /* ================================================================== *
@@ -183,7 +183,7 @@ function csrfValid(): bool
 function requireCsrf(): void
 {
     if (!csrfValid()) {
-        http_response_code(419);
+        http_response_code(403);
         die('<h3>Security check failed</h3><p>Your session has expired or the request could not be verified. '
           . 'Please go back, reload the page and try again.</p>');
     }

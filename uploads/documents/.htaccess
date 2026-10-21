@@ -1,0 +1,3 @@
+# Uploaded documents are private. They are served only through
+# documents/download.php, which checks who is asking.
+Require all denied

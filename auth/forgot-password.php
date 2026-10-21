@@ -67,17 +67,16 @@ if (!array_key_exists($role, RESET_MAP)) {
     $role = 'customer';
 }
 
+$bareLayout = true;
+$authHeading = 'Locked out? Let us verify it is you.';
 include dirname(__DIR__) . '/includes/public-header.php';
+include dirname(__DIR__) . '/includes/auth-shell-start.php';
 ?>
 
-<div class="auth-wrapper">
-    <div class="auth-card">
-        <div class="card">
-            <div class="card-body p-4 p-md-5">
-                <div class="text-center mb-4">
-                    <i class="bi bi-shield-lock display-6 text-primary"></i>
-                    <h1 class="h4 mt-2 mb-1">Recover your password</h1>
-                    <p class="text-secondary small mb-0">
+
+                <div class="mb-4">
+                    <h1 class="h3 mb-1">Recover your password</h1>
+                    <p class="text-secondary mb-0">
                         Confirm your identity with the security answer you supplied when the account was created.
                     </p>
                 </div>
@@ -145,9 +144,6 @@ include dirname(__DIR__) . '/includes/public-header.php';
                         <a href="<?= url('auth/login.php?role=' . $role) ?>">Return to sign in</a>
                     </div>
                 </form>
-            </div>
-        </div>
-    </div>
-</div>
-
+            
+<?php include dirname(__DIR__) . '/includes/auth-shell-end.php'; ?>
 <?php include dirname(__DIR__) . '/includes/public-footer.php'; ?>

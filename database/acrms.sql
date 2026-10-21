@@ -14,6 +14,10 @@ CREATE DATABASE IF NOT EXISTS `acrms`
 USE `acrms`;
 
 SET FOREIGN_KEY_CHECKS = 0;
+DROP TABLE IF EXISTS `tblcontractimages`;
+DROP TABLE IF EXISTS `tblcontracts`;
+DROP TABLE IF EXISTS `tbldocuments`;
+DROP TABLE IF EXISTS `tblmedia`;
 DROP TABLE IF EXISTS `tblservicerecord`;
 DROP TABLE IF EXISTS `tblassignment`;
 DROP TABLE IF EXISTS `tblrequest`;
@@ -266,6 +270,101 @@ CREATE TABLE `tblpartners` (
   `updationdate` TIMESTAMP    NULL     DEFAULT NULL ON UPDATE CURRENT_TIMESTAMP,
   PRIMARY KEY (`id`),
   KEY `ix_partner_status` (`status`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+-- ---------------------------------------------------------------------
+-- Table: tbldocuments  -- files uploaded by administrators, technicians
+-- and customers (warranty cards, receipts, fault photos, service reports)
+--
+-- requestid  : the service request the file belongs to (NULL = general)
+-- sharedrole / sharedid : for a general file, the one account it is shared
+--              with ('customer' or 'technician'); NULL = uploader only,
+--              or every administrator for administrator uploads
+-- internal   : 1 = staff only (administrators and the assigned technician);
+--              never shown to the customer
+-- ---------------------------------------------------------------------
+CREATE TABLE IF NOT EXISTS `tbldocuments` (
+  `id`            INT(11)      NOT NULL AUTO_INCREMENT,
+  `title`         VARCHAR(150) NOT NULL,
+  `category`      VARCHAR(60)  NOT NULL DEFAULT 'Other',
+  `description`   VARCHAR(255)          DEFAULT NULL,
+  `originalname`  VARCHAR(255) NOT NULL,
+  `storedname`    VARCHAR(80)  NOT NULL,
+  `mimetype`      VARCHAR(100) NOT NULL,
+  `filesize`      INT(11)      NOT NULL DEFAULT 0,
+  `requestid`     INT(11)               DEFAULT NULL,
+  `uploaderrole`  VARCHAR(20)  NOT NULL,
+  `uploaderid`    INT(11)      NOT NULL,
+  `sharedrole`    VARCHAR(20)           DEFAULT NULL,
+  `sharedid`      INT(11)               DEFAULT NULL,
+  `internal`      TINYINT(1)   NOT NULL DEFAULT 0,
+  `uploaddate`    TIMESTAMP    NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  PRIMARY KEY (`id`),
+  UNIQUE KEY `uq_doc_stored` (`storedname`),
+  KEY `fk_doc_request` (`requestid`),
+  KEY `ix_doc_uploader` (`uploaderrole`, `uploaderid`),
+  KEY `ix_doc_shared` (`sharedrole`, `sharedid`),
+  CONSTRAINT `fk_doc_request`
+    FOREIGN KEY (`requestid`) REFERENCES `tblrequest` (`id`)
+    ON DELETE CASCADE ON UPDATE CASCADE
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+-- ---------------------------------------------------------------------
+-- Table: tblmedia  -- images and video shown on the public home page
+-- kind: 'hero' = hero background slideshow, 'gallery' = photo gallery,
+--       'video' = welcome video (posterstored holds its cover image)
+-- ---------------------------------------------------------------------
+CREATE TABLE IF NOT EXISTS `tblmedia` (
+  `id`            INT(11)      NOT NULL AUTO_INCREMENT,
+  `kind`          VARCHAR(20)  NOT NULL,
+  `title`         VARCHAR(150) NOT NULL,
+  `caption`       VARCHAR(255)          DEFAULT NULL,
+  `storedname`    VARCHAR(80)  NOT NULL,
+  `posterstored`  VARCHAR(80)           DEFAULT NULL,
+  `mimetype`      VARCHAR(100) NOT NULL,
+  `filesize`      INT(11)      NOT NULL DEFAULT 0,
+  `sortorder`     INT(11)      NOT NULL DEFAULT 0,
+  `status`        TINYINT(1)   NOT NULL DEFAULT 1,
+  `uploadedby`    INT(11)               DEFAULT NULL,
+  `uploaddate`    TIMESTAMP    NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  PRIMARY KEY (`id`),
+  KEY `ix_media_kind` (`kind`, `status`, `sortorder`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+-- ---------------------------------------------------------------------
+-- Table: tblcontracts  -- completed contracts shown on the public site
+-- ---------------------------------------------------------------------
+CREATE TABLE IF NOT EXISTS `tblcontracts` (
+  `id`             INT(11)      NOT NULL AUTO_INCREMENT,
+  `title`          VARCHAR(150) NOT NULL,
+  `client`         VARCHAR(150)          DEFAULT NULL,
+  `sector`         VARCHAR(60)           DEFAULT NULL,
+  `location`       VARCHAR(150)          DEFAULT NULL,
+  `completiondate` DATE                  DEFAULT NULL,
+  `description`    TEXT                  DEFAULT NULL,
+  `sortorder`      INT(11)      NOT NULL DEFAULT 0,
+  `status`         TINYINT(1)   NOT NULL DEFAULT 1,
+  `creationdate`   TIMESTAMP    NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  PRIMARY KEY (`id`),
+  KEY `ix_contract_status` (`status`, `sortorder`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+-- ---------------------------------------------------------------------
+-- Table: tblcontractimages  -- photographs belonging to one contract
+-- ---------------------------------------------------------------------
+CREATE TABLE IF NOT EXISTS `tblcontractimages` (
+  `id`          INT(11)      NOT NULL AUTO_INCREMENT,
+  `contractid`  INT(11)      NOT NULL,
+  `storedname`  VARCHAR(80)  NOT NULL,
+  `caption`     VARCHAR(255)          DEFAULT NULL,
+  `filesize`    INT(11)      NOT NULL DEFAULT 0,
+  `sortorder`   INT(11)      NOT NULL DEFAULT 0,
+  `uploaddate`  TIMESTAMP    NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  PRIMARY KEY (`id`),
+  KEY `fk_cimg_contract` (`contractid`),
+  CONSTRAINT `fk_cimg_contract`
+    FOREIGN KEY (`contractid`) REFERENCES `tblcontracts` (`id`)
+    ON DELETE CASCADE ON UPDATE CASCADE
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 -- =====================================================================

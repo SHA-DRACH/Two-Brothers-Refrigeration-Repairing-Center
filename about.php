@@ -6,6 +6,8 @@ $page      = pageContent('aboutus');
 $pageTitle = $page['pagetitle'] ?: 'About Us';
 $partners  = publicPartners(8);
 
+$hasHero = true;
+$activeNav = 'about';
 include __DIR__ . '/includes/public-header.php';
 
 $headerTitle    = $page['pagetitle'] ?: 'About Us';
@@ -15,9 +17,11 @@ $headerCrumb    = 'About Us';
 include __DIR__ . '/includes/page-header.php';
 ?>
 
-<div class="container py-5">
+<div class="container page-body pb-5">
+    <div class="card p-3 p-lg-4 mb-5" data-aos="fade-up">
     <div class="row g-5">
         <div class="col-lg-8">
+            <span class="eyebrow">Who we are</span>
             <div class="fs-6 lh-lg">
                 <?php foreach (preg_split('/\R{2,}/', (string) $page['pagedescription']) as $para): ?>
                     <?php if (trim($para) !== ''): ?>
@@ -32,9 +36,9 @@ include __DIR__ . '/includes/page-header.php';
                     ['clipboard-data', 'A permanent record',  'Every fault, repair, part and charge is retained against your equipment.'],
                     ['eye',            'Visible progress',    'You can see the state of your request at any time, without telephoning.'],
                 ] as [$icon, $title, $text]): ?>
-                    <div class="col-md-4">
+                    <div class="col-md-4" data-aos="fade-up">
                         <div class="feature-card h-100">
-                            <div class="feature-icon mb-3"><i class="bi bi-<?= $icon ?>"></i></div>
+                            <div class="icon-tile mb-2"><i class="bi bi-<?= $icon ?>"></i></div>
                             <h2 class="h6"><?= e($title) ?></h2>
                             <p class="small text-secondary mb-0"><?= e($text) ?></p>
                         </div>
@@ -62,8 +66,8 @@ include __DIR__ . '/includes/page-header.php';
                 </ul>
             </div>
 
-            <div class="card bg-primary text-white">
-                <div class="card-body text-center p-4">
+            <div class="cta-panel p-4 text-center">
+                <div>
                     <i class="bi bi-snow2 fs-1 opacity-75"></i>
                     <h2 class="h5 mt-2">Need a repair?</h2>
                     <p class="small opacity-90">
@@ -76,16 +80,16 @@ include __DIR__ . '/includes/page-header.php';
             </div>
         </div>
     </div>
+    </div>
 
     <?php if ($partners): ?>
-        <hr class="my-5">
         <div class="section-head text-center">
-            <span class="section-eyebrow">Partner stores &amp; suppliers</span>
+            <span class="eyebrow">Partner stores &amp; suppliers</span>
             <h2 class="section-title">Where our parts and units come from.</h2>
         </div>
         <div class="row g-4">
             <?php foreach ($partners as $p): ?>
-                <div class="col-sm-6 col-lg-3">
+                <div class="col-sm-6 col-lg-3" data-aos="fade-up">
                     <div class="partner-card h-100">
                         <img src="<?= url('assets/img/partner-mark.svg') ?>" alt="" class="partner-mark" aria-hidden="true">
                         <h3 class="h6 mb-1"><?= e($p['partnername']) ?></h3>
@@ -96,8 +100,8 @@ include __DIR__ . '/includes/page-header.php';
                             <div class="small text-secondary mb-2"><i class="bi bi-geo-alt"></i> <?= e($p['location']) ?></div>
                         <?php endif; ?>
                         <?= (int) $p['isverified'] === 1
-                            ? '<span class="badge text-bg-success"><i class="bi bi-patch-check"></i> Confirmed partner</span>'
-                            : '<span class="badge text-bg-warning">Pending confirmation</span>' ?>
+                            ? '<span class="soft-badge success"><i class="bi bi-patch-check"></i> Confirmed partner</span>'
+                            : '<span class="soft-badge warning">Pending confirmation</span>' ?>
                     </div>
                 </div>
             <?php endforeach; ?>

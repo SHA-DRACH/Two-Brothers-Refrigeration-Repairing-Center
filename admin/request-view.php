@@ -136,7 +136,7 @@ include dirname(__DIR__) . '/includes/panel-header.php';
 
                     <dt class="col-sm-12 fw-normal text-secondary mt-3">Problem reported by the customer</dt>
                     <dd class="col-sm-12">
-                        <div class="border rounded p-3 bg-light"><?= nl2br(e($request['problem'])) ?></div>
+                        <div class="note-box"><?= nl2br(e($request['problem'])) ?></div>
                     </dd>
 
                     <?php if ($request['adminremark']): ?>
@@ -287,5 +287,7 @@ include dirname(__DIR__) . '/includes/panel-header.php';
         </div>
     </div>
 </div>
+
+<?php include dirname(__DIR__) . '/includes/_request-documents.php'; ?>
 
 <?php include dirname(__DIR__) . '/includes/panel-footer.php'; ?>

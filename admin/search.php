@@ -20,7 +20,7 @@ include dirname(__DIR__) . '/includes/panel-header.php';
         </label>
         <div class="input-group input-group-lg">
             <span class="input-group-text"><i class="bi bi-search"></i></span>
-            <input type="text" class="form-control" id="liveSearch" data-scope="admin"
+            <input type="text" class="form-control" id="liveSearch" value="<?= e(get('q')) ?>" data-scope="admin"
                    placeholder="e.g. TB-<?= date('Y') ?>-000123, or a customer name" autofocus>
         </div>
         <div class="form-text">

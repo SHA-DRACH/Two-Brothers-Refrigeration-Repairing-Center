@@ -2,7 +2,7 @@
 
 **Case study:** Two Brothers Refrigeration Repairing Center, Liberia
 **Type:** Web-based management information system
-**Stack:** PHP 8 · MySQL/MariaDB · HTML · CSS · JavaScript · AJAX · jQuery · Bootstrap 5 · XAMPP
+**Stack:** PHP 8 · MySQL/MariaDB · HTML · CSS · JavaScript · AJAX · jQuery · Bootstrap 5 · AOS · XAMPP
 
 ---
 
@@ -16,7 +16,11 @@
 start "" "http://localhost/AC%20repairing%20system/install.php"
 ```
 
-4. Press **Install the database**. The `acrms` database, all twelve tables and the seed data are created.
+4. Press **Install the database**. The `acrms` database, all sixteen tables and the seed data are created.
+
+   **Upgrading an earlier installation?** Import `database/upgrade-v2.sql` (documents, home-page media) and then `database/upgrade-v3.sql` (past contracts) through phpMyAdmin. Existing data is untouched.
+
+   **Demonstration data (optional):** `database/sample-test-data.sql` adds clearly-labelled fictitious customers and requests in every status. Use it only on a test database.
 5. **Delete `install.php`** once installation has completed.
 6. Open the system:
 
@@ -54,7 +58,11 @@ The security answer on every seeded account (used for password recovery) is **`m
 
 **Customer** — self-registration; dashboard with totals by status; submit a service request (brand, service type, model, location, contact, fault description, preferred date and time); track status through the request life cycle; view the assigned technician; view the repair record and charge once complete; cancel a request that has not yet been started; full request history with filters; profile, password change, password recovery, sign-out.
 
-**Public (no account)** — home page with image hero and a sliding carousel, About Us, Contact Us with an enquiry form, a partner-store directory, and request tracking by service number (progress only; customer details stay private).
+**Public (no account)** — modern animated home page (AOS) with a full-screen hero slideshow of uploaded images, a one-minute welcome video, services, process, photo gallery with an image viewer, past-contracts showcase, brand band and partner directory; About Us; Contact Us with an enquiry form; Past Contracts page with a photo viewer per contract; and request tracking by service number (progress only; customer details stay private).
+
+**Documents (all roles)** — every role has a Documents dashboard with a drag-and-drop upload panel, and every request screen has a *Documents for this request* panel. Customers upload warranty cards, receipts and fault photos; technicians upload service reports and photos (optionally *staff only*); administrators see every file and can share general files with one customer or technician. Files are checked for size, extension **and real content type**, stored under random names, and private documents are served only through `documents/download.php` after a permission check.
+
+**Website media (administrator)** — *Home Page Media* manages hero images, gallery photos and the welcome video (a built-in 1-minute video ships in `assets/media/`). *Past Contracts* records completed contracts with multiple photos.
 
 ---
 
@@ -103,10 +111,11 @@ AC repairing system/
 
 ## 6. Database
 
-Twelve InnoDB tables with enforced referential integrity:
+Sixteen InnoDB tables with enforced referential integrity:
 
 `tbladmin`, `tbltechnician`, `tblusers`, `tblbrands`, `tblservicetype`, `tblrequest`,
-`tblassignment`, `tblservicerecord`, `tblpages`, `tblenquiry`, `tblactivitylog`, `tblpartners`
+`tblassignment`, `tblservicerecord`, `tblpages`, `tblenquiry`, `tblactivitylog`, `tblpartners`,
+`tbldocuments`, `tblmedia`, `tblcontracts`, `tblcontractimages`
 
 Full field-by-field documentation is in `docs/Chapter-Four-System-Design-and-Implementation.md`, section 4.7.
 
@@ -122,6 +131,8 @@ Full field-by-field documentation is in `docs/Chapter-Four-System-Design-and-Imp
 - Role-based access control on every protected page (`requireRole()`); a technician can open only jobs assigned to that technician, and a customer only their own requests.
 - Server-side validation on every input, independent of the client-side checks.
 - Identical error message for unknown e-mail and wrong password, so the sign-in form cannot be used to enumerate accounts.
+- Uploads validated by size, extension and detected MIME type; random stored names; private folder denied by `.htaccess`; no script execution in the public media folder.
+- CSRF failures answered with HTTP 403.
 - Audit trail of sign-ins, failed sign-ins, assignments, status changes and password events in `tblactivitylog`.
 
 ---
@@ -145,6 +156,8 @@ The full project report is in `docs/`:
 | `Chapter-Four-System-Design-and-Implementation.md` | Requirements, design, DFDs, use case, ERD, database, architecture, UI, security, implementation |
 | `Chapter-Five-Testing-Results-and-Conclusion.md` | Testing, test cases, results, discussion, conclusion, recommendations, future work |
 | `References.md` | Consolidated APA 7th edition reference list |
+| `Paul Y. Yeawolee - Final Thesis (Chapters 1-5).docx` | The complete thesis as a Word document (built from the files above) |
+| `figures/`, `build/` | Figures used in the thesis, and the scripts that render them and build the .docx |
 
 ---
 
@@ -157,6 +170,14 @@ Two causes, both already mitigated:
 
 ---
 
-## 11. Browser support
+## 11. Automated tests
+
+```bash
+node tests/regression-test.mjs
+```
+
+Runs 77 end-to-end checks through HTTP (workflow, access control, uploads, media, contracts, passwords). It creates test records, so run it against a test database. Requires Node.js 20+.
+
+## 12. Browser support
 
 Tested in Google Chrome, Mozilla Firefox, Microsoft Edge and Opera. The interface is responsive and usable on mobile browsers.

@@ -37,7 +37,10 @@ Unit testing examined individual functions and single-page behaviours in isolati
 | Money formatting (`fmtMoney`) | Integer; two-decimal value; zero | Currency prefix and two decimal places in every case |
 | Date formatting (`fmtDate`) | Valid timestamp; null; zero date | Formatted output; em dash for null and zero dates |
 | Password hashing and verification | Hash then verify correct password; verify wrong password | Correct verified; incorrect rejected; hash differs on each generation |
-| Syntax check, all source files | 53 PHP files | 53 of 53 parsed without error |
+| File validation (`storeUpload`) | Valid PDF; valid PNG and JPEG; PHP script renamed `.pdf`; `.php` file; file over the size limit; no file chosen | Valid files stored under a random name; disguised script rejected because its content does not match its extension; `.php` rejected by the allow-list; oversize and missing files rejected with a message |
+| Document access rule (`canAccessDocument`) | Administrator; uploader; owning customer; customer with a staff-only file; assigned technician; unrelated customer and technician | Access granted to the administrator, uploader, owning customer and assigned technician; refused for staff-only files to the customer and to every unrelated account |
+| Multiple file input (`uploadedFileList`) | Two images and one rejected file in one submission | Each file validated independently; valid files stored, the invalid one reported by name |
+| Syntax check, all source files | 68 PHP files | 68 of 68 parsed without error |
 
 ### 5.2.2 Integration Testing
 
@@ -63,14 +66,19 @@ Integration testing examined the interfaces between modules — the points at wh
 | Page management → Public site | Content edited by the administrator appears on the public About Us and Contact Us pages | Passed |
 | Contact form → Enquiry list | An enquiry submitted publicly appears in the administrator's enquiry list marked unread | Passed |
 | Session → AJAX endpoints | The endpoints derive their scope from the session; an altered request parameter cannot widen it | Passed |
+| Customer upload → Technician and administrator | A photograph attached by the customer to a request appears on the assigned technician's job and in the administrator's documents | Passed |
+| Technician upload → Customer view | A service report uploaded by the technician appears on the customer's request; a file marked staff-only does not | Passed |
+| Document list → Download | Every listed document downloads for those entitled to it, and the download is refused for anyone else even when the document number is known | Passed |
+| Home Page Media → Public site | An image uploaded to the gallery appears on the home page, and disappears when deleted | Passed |
+| Past Contracts → Public site | A contract with photographs appears on the public Past Contracts page; deleting it removes it and its image files | Passed |
 
 ### 5.2.3 System Testing
 
-System testing exercised the complete application through its HTTP interface, driving it as a browser does — issuing GET and POST requests, carrying session cookies, extracting and returning CSRF tokens, and following redirects. Seventy-two checks were executed across nine areas: public pages, access guards, registration, authentication, CSRF protection, the full service workflow, cross-role authorisation, the AJAX endpoints, reporting, and password management.
+System testing exercised the complete application through its HTTP interface, driving it as a browser does — issuing GET and POST requests, carrying session cookies, extracting and returning CSRF tokens, uploading files as multipart form data, and following redirects. The tests are automated in the regression suite `tests/regression-test.mjs`, which can be re-run at any time with the command `node tests/regression-test.mjs` and writes its results to `tests/last-run.json`. Seventy-seven checks were executed across twelve areas: public pages, authentication pages and access guards, registration and sign-in, CSRF protection, the full service workflow, cross-role authorisation, the AJAX endpoints, reports and screens, document uploads and access control, home page media and past contracts, and password management.
 
 The complete workflow was exercised end to end in a single continuous run: a customer registered, signed in, and submitted a service request; the request was tracked publicly by its service number; the administrator signed in, found the request in the pending list, and assigned it to a technician; the technician signed in, opened the job, saved a repair record with a service charge, and completed the service; and the customer then viewed the completed repair record and the charge.
 
-**Result: 72 checks executed, 72 passed, 0 failed.** The detailed cases are presented in Section 5.3.
+**Result: 77 checks executed, 77 passed, 0 failed** (final run of 21 October 2026, against the local XAMPP deployment). The first execution of the suite against the redesigned system exposed one genuine defect: a request carrying a forged CSRF token was refused, but with the non-standard status code 419, which the Apache server converted into a generic 500 error. The status was changed to the standard 403 (Forbidden) and the check passed thereafter. The remaining failures in that first execution were errors in the test script itself — a hard-coded appointment time that did not match the form's options, and an incorrect expected file count — and were corrected in the script, not in the system. The detailed cases are presented in Section 5.3.
 
 ### 5.2.4 User Acceptance Testing
 
@@ -98,73 +106,102 @@ User acceptance testing determines whether the system satisfies the people who m
 | UAT-12 | Technician | Complete a service | Completed; participant understands it cannot then be edited | *[to be recorded]* |
 | UAT-13 | All | Change own password | Completed without assistance | *[to be recorded]* |
 | UAT-14 | All | Recover a forgotten password | Completed using the security question | *[to be recorded]* |
-| UAT-15 | All | Overall usability | Participant rates the system usable for daily work | *[to be recorded]* |
+| UAT-15 | Customer | Upload a photograph of a faulty unit to a request | Completed without assistance | *[to be recorded]* |
+| UAT-16 | Technician | Upload a service report to a completed job | Completed without assistance | *[to be recorded]* |
+| UAT-17 | Administrator | Replace a home page image and add a past contract with photographs | Completed without assistance | *[to be recorded]* |
+| UAT-18 | All | Overall usability | Participant rates the system usable for daily work | *[to be recorded]* |
 
-**Acceptance threshold.** The system should be regarded as accepted when at least thirteen of the fifteen criteria are met without assistance, and when no participant reports being unable to complete a task belonging to their own role.
+**Acceptance threshold.** The system should be regarded as accepted when at least sixteen of the eighteen criteria are met without assistance, and when no participant reports being unable to complete a task belonging to their own role.
 
 ---
 
 ## 5.3 Test Cases
 
-The table below documents the system-level test cases executed against the running application. Every case was run through the HTTP interface. "Actual result" records what the system did when the case was executed.
+The table below documents the system-level test cases executed against the running application by the regression suite. Every case was run through the HTTP interface, and each test states its own expected behaviour; "Actual result" records whether the system behaved accordingly when the case was executed. The table is generated from the suite's results file rather than typed by hand.
 
 **Table 5.3: System Test Cases**
 
-| ID | Module | Test description | Expected result | Actual result | Status |
-|---|---|---|---|---|---|
-| TC-01 | Public | Request the home page | Page renders with brands and service types | Rendered; HTTP 200 | Pass |
-| TC-02 | Public | Request the About Us page | Administrator-maintained content displayed | Rendered; HTTP 200 | Pass |
-| TC-03 | Public | Request the Contact Us page | Content and enquiry form displayed | Rendered; HTTP 200 | Pass |
-| TC-04 | Public | Request the tracking page | Tracking form displayed | Rendered; HTTP 200 | Pass |
-| TC-05 | Auth | Request the sign-in page | Role selector and form displayed | Rendered; HTTP 200 | Pass |
-| TC-06 | Auth | Request the registration page | Registration form displayed | Rendered; HTTP 200 | Pass |
-| TC-07 | Auth | Request the password recovery page | Recovery form displayed | Rendered; HTTP 200 | Pass |
-| TC-08 | Security | Request `admin/index.php` while not signed in | Redirected to sign-in | Redirected to `auth/login.php` | Pass |
-| TC-09 | Security | Request `technician/index.php` while not signed in | Redirected to sign-in | Redirected to `auth/login.php` | Pass |
-| TC-10 | Security | Request `customer/index.php` while not signed in | Redirected to sign-in | Redirected to `auth/login.php` | Pass |
-| TC-11 | Registration | Register with valid details and an unused e-mail address | Account created; confirmation shown | Account created; "account has been created" | Pass |
-| TC-12 | Auth | Sign in as the newly registered customer | Customer dashboard displayed | Redirected to `customer/index.php`; name shown | Pass |
-| TC-13 | Auth | Sign in with a correct e-mail address and wrong password | Rejected with a non-specific message | "The e-mail address or password you entered is incorrect" | Pass |
-| TC-14 | Security | Submit a form with a forged CSRF token | Request rejected | HTTP 419, "Security check failed" | Pass |
-| TC-15 | Request | Open the service request form | Brands and service types populated from the catalogue | Both populated | Pass |
-| TC-16 | Request | Submit a complete, valid service request | Request stored; unique service number issued | Stored; service number `TB-2026-644294` issued | Pass |
-| TC-17 | Public | Track the request by its service number | Progress displayed | Service number and progress displayed | Pass |
-| TC-18 | Security | Confirm the public tracking page does not disclose the customer's e-mail address | Address absent from the response | Absent | Pass |
-| TC-19 | Auth | Sign in as administrator | Administrator dashboard displayed | Redirected to `admin/index.php` | Pass |
-| TC-20 | Admin | View requests filtered to status New | The new request appears | Appears | Pass |
-| TC-21 | Admin | Open the request detail screen | Full detail displayed | Displayed | Pass |
-| TC-22 | Admin | Assign the request to a technician | Assignment stored; status becomes Assigned | "has been assigned"; status changed | Pass |
-| TC-23 | Admin | Attempt to set status Completed before a repair record exists | Refused with an explanatory message | "cannot be marked completed…" | Pass |
-| TC-24 | Auth | Sign in as technician | Technician dashboard displayed | Redirected to `technician/index.php` | Pass |
-| TC-25 | Technician | View assigned services | The assigned request appears | Appears | Pass |
-| TC-26 | Technician | Open the assigned job | Job detail and repair form displayed | Displayed | Pass |
-| TC-27 | Technician | Save a repair record without completing | Record stored; job remains open | "progress on … has been saved" | Pass |
-| TC-28 | Technician | Complete the service | Completion date recorded; status Completed | "has been completed" | Pass |
-| TC-29 | Security | Request an administrator page while signed in as technician | Redirected to the technician's own area | Redirected to `technician/` | Pass |
-| TC-30 | Security | Request an administrator page while signed in as customer | Redirected to the customer's own area | Redirected to `customer/` | Pass |
-| TC-31 | Security | Request a technician page while signed in as customer | Redirected to the customer's own area | Redirected to `customer/` | Pass |
-| TC-32 | Customer | View the completed request | Work performed and parts used visible | "Run capacitor" visible in the record | Pass |
-| TC-33 | Customer | Confirm the service charge is visible | Charge displayed and correctly formatted | Charge displayed as recorded | Pass |
-| TC-34 | AJAX | Request administrator dashboard statistics | JSON returned with request counts | `{"ok":true,…}` with counts | Pass |
-| TC-35 | AJAX | Request dashboard statistics as customer | Figures scoped to that customer | Role reported as `customer` | Pass |
-| TC-36 | AJAX | Search requests by service number as administrator | Matching request returned | Returned | Pass |
-| TC-37 | Security | Request the search endpoint while not signed in | Refused | HTTP 401 | Pass |
-| TC-38 | AJAX | Check availability of an e-mail address already registered | Reported unavailable | `available: false` | Pass |
-| TC-39 | Security | Probe an administrator e-mail address while not signed in | Refused | HTTP 403 | Pass |
-| TC-40 | Reports | Generate the service requests report | Report renders with counts by status | Rendered; HTTP 200 | Pass |
-| TC-41 | Reports | Generate the completed services report | Report renders with turnaround and totals | Rendered; HTTP 200 | Pass |
-| TC-42 | Reports | Generate the technician activity report | Report renders per technician | Rendered; HTTP 200 | Pass |
-| TC-43 | Reports | Generate the service charges report | Report renders summarised by day | Rendered; HTTP 200 | Pass |
-| TC-44–55 | Admin | Load each of the twelve remaining administrator screens | Each renders without error | All twelve rendered; HTTP 200 | Pass |
-| TC-56–62 | Technician | Load each of the seven technician screens | Each renders without error | All seven rendered; HTTP 200 | Pass |
-| TC-63–67 | Customer | Load each of the five customer screens | Each renders without error | All five rendered; HTTP 200 | Pass |
-| TC-68 | Auth | Change password after supplying the correct current password | Password replaced | "password has been changed" | Pass |
-| TC-69 | Auth | Recover a password using the security answer | Password replaced | "password has been reset" | Pass |
-| TC-70 | Auth | Sign in with the recovered password | Access granted | Redirected to `customer/index.php` | Pass |
-| TC-71 | Auth | Sign out | Returned to the sign-in page | Redirected to `auth/login.php` | Pass |
-| TC-72 | Security | Request a protected page after signing out | Redirected to sign-in | Redirected to `auth/login.php` | Pass |
+| ID | Area | Test case | Actual result | Status |
+|---|---|---|---|---|
+| TC-01 | Public pages | Public page index.php renders | Behaved as expected | Pass |
+| TC-02 | Public pages | Public page about.php renders | Behaved as expected | Pass |
+| TC-03 | Public pages | Public page contact.php renders | Behaved as expected | Pass |
+| TC-04 | Public pages | Public page track.php renders | Behaved as expected | Pass |
+| TC-05 | Public pages | Public page contracts.php renders | Behaved as expected | Pass |
+| TC-06 | Public pages | Home page carries the welcome video, AOS and the hero slideshow | Behaved as expected | Pass |
+| TC-07 | Public pages | Default welcome video is served as video/webm | Behaved as expected | Pass |
+| TC-08 | Authentication pages and access guards | auth/login.php renders | Behaved as expected | Pass |
+| TC-09 | Authentication pages and access guards | auth/register.php renders | Behaved as expected | Pass |
+| TC-10 | Authentication pages and access guards | auth/forgot-password.php renders | Behaved as expected | Pass |
+| TC-11 | Authentication pages and access guards | Unauthenticated admin/index.php redirects to sign-in | Behaved as expected | Pass |
+| TC-12 | Authentication pages and access guards | Unauthenticated technician/index.php redirects to sign-in | Behaved as expected | Pass |
+| TC-13 | Authentication pages and access guards | Unauthenticated customer/index.php redirects to sign-in | Behaved as expected | Pass |
+| TC-14 | Authentication pages and access guards | Unauthenticated admin/documents.php redirects to sign-in | Behaved as expected | Pass |
+| TC-15 | Registration and sign-in | Register a new customer account | Behaved as expected | Pass |
+| TC-16 | Registration and sign-in | Wrong password rejected with a non-specific message | Behaved as expected | Pass |
+| TC-17 | Registration and sign-in | Sign in as the new customer | Behaved as expected | Pass |
+| TC-18 | Registration and sign-in | Customer dashboard shows the welcome banner and document upload action | Behaved as expected | Pass |
+| TC-19 | CSRF protection | Forged CSRF token rejected | Behaved as expected | Pass |
+| TC-20 | Service request workflow | Request form lists brands and service types | Behaved as expected | Pass |
+| TC-21 | Service request workflow | Submit a valid service request; unique service number issued | Behaved as expected | Pass |
+| TC-22 | Service request workflow | Request with a past date and short description refused | Behaved as expected | Pass |
+| TC-23 | Service request workflow | Public tracking shows progress for the service number | Behaved as expected | Pass |
+| TC-24 | Service request workflow | Public tracking does not disclose the customer e-mail address | Behaved as expected | Pass |
+| TC-25 | Service request workflow | Sign in as administrator | Behaved as expected | Pass |
+| TC-26 | Service request workflow | New request appears in the pending list | Behaved as expected | Pass |
+| TC-27 | Service request workflow | Request detail shows the assignment panel with technicians | Behaved as expected | Pass |
+| TC-28 | Service request workflow | Completion refused before a repair record exists | Behaved as expected | Pass |
+| TC-29 | Service request workflow | Assign the request to a technician | Behaved as expected | Pass |
+| TC-30 | Service request workflow | Sign in as the assigned technician | Behaved as expected | Pass |
+| TC-31 | Service request workflow | Assigned job appears in the technician’s list | Behaved as expected | Pass |
+| TC-32 | Service request workflow | Technician marks the job as started | Behaved as expected | Pass |
+| TC-33 | Service request workflow | Save a repair record without completing | Behaved as expected | Pass |
+| TC-34 | Service request workflow | Complete the service | Behaved as expected | Pass |
+| TC-35 | Service request workflow | A completed record can no longer be edited | Behaved as expected | Pass |
+| TC-36 | Service request workflow | Customer sees the work performed, parts and charge | Behaved as expected | Pass |
+| TC-37 | Cross-role authorisation | technician refused admin/index.php | Behaved as expected | Pass |
+| TC-38 | Cross-role authorisation | customer refused admin/index.php | Behaved as expected | Pass |
+| TC-39 | Cross-role authorisation | customer refused technician/index.php | Behaved as expected | Pass |
+| TC-40 | Cross-role authorisation | Another customer cannot open this request | Behaved as expected | Pass |
+| TC-41 | AJAX endpoints | Dashboard statistics returned as JSON for the administrator | Behaved as expected | Pass |
+| TC-42 | AJAX endpoints | Statistics are scoped to the customer | Behaved as expected | Pass |
+| TC-43 | AJAX endpoints | Live search finds the request by service number | Behaved as expected | Pass |
+| TC-44 | AJAX endpoints | Live search refuses unauthenticated callers | Behaved as expected | Pass |
+| TC-45 | AJAX endpoints | E-mail availability reports a registered address as taken | Behaved as expected | Pass |
+| TC-46 | Reports and administrator screens | Report "requests" renders | Behaved as expected | Pass |
+| TC-47 | Reports and administrator screens | Report "completed" renders | Behaved as expected | Pass |
+| TC-48 | Reports and administrator screens | Report "technicians" renders | Behaved as expected | Pass |
+| TC-49 | Reports and administrator screens | Report "charges" renders | Behaved as expected | Pass |
+| TC-50 | Reports and administrator screens | All 15 other administrator screens render without error | Behaved as expected | Pass |
+| TC-51 | Reports and administrator screens | All 7 other technician screens render without error | Behaved as expected | Pass |
+| TC-52 | Reports and administrator screens | All 5 other customer screens render without error | Behaved as expected | Pass |
+| TC-53 | Document uploads | Customer uploads a PDF to their documents | Behaved as expected | Pass |
+| TC-54 | Document uploads | Customer attaches a photo to their own request | Behaved as expected | Pass |
+| TC-55 | Document uploads | Script disguised with a .pdf extension is rejected | Behaved as expected | Pass |
+| TC-56 | Document uploads | A .php file is rejected | Behaved as expected | Pass |
+| TC-57 | Document uploads | Attaching a file to another customer’s request is refused | Behaved as expected | Pass |
+| TC-58 | Document uploads | Technician uploads a staff-only file on their job | Behaved as expected | Pass |
+| TC-59 | Document uploads | Technician uploads a service report visible to the customer | Behaved as expected | Pass |
+| TC-60 | Document uploads | Customer sees the service report on the request | Behaved as expected | Pass |
+| TC-61 | Document uploads | Customer does not see the staff-only file | Behaved as expected | Pass |
+| TC-62 | Document uploads | Administrator sees all three files on the request, including staff-only | Behaved as expected | Pass |
+| TC-63 | Document uploads | Customer download of the staff-only file is refused | Behaved as expected | Pass |
+| TC-64 | Document uploads | A different customer cannot download these files | Behaved as expected | Pass |
+| TC-65 | Document uploads | Administrator download succeeds | Behaved as expected | Pass |
+| TC-66 | Document uploads | The private document folder cannot be read directly | Behaved as expected | Pass |
+| TC-67 | Home page media and past contracts | Administrator uploads a gallery image | Behaved as expected | Pass |
+| TC-68 | Home page media and past contracts | Uploaded image appears in the home page gallery | Behaved as expected | Pass |
+| TC-69 | Home page media and past contracts | Administrator deletes the gallery image | Behaved as expected | Pass |
+| TC-70 | Home page media and past contracts | Administrator records a past contract with two photos | Behaved as expected | Pass |
+| TC-71 | Home page media and past contracts | Contract and its photos appear on the public Past Contracts page | Behaved as expected | Pass |
+| TC-72 | Home page media and past contracts | Deleting the contract removes it from the public page | Behaved as expected | Pass |
+| TC-73 | Password management and sign-out | Change password with the correct current password | Behaved as expected | Pass |
+| TC-74 | Password management and sign-out | Recover the password with the security answer | Behaved as expected | Pass |
+| TC-75 | Password management and sign-out | Sign in with the recovered password | Behaved as expected | Pass |
+| TC-76 | Password management and sign-out | Sign out returns to the sign-in page | Behaved as expected | Pass |
+| TC-77 | Password management and sign-out | Protected page refused after sign-out | Behaved as expected | Pass |
 
-**Summary: 72 cases executed, 72 passed, 0 failed.**
+**Summary: 77 cases executed, 77 passed, 0 failed.**
 
 ---
 
@@ -172,7 +209,7 @@ The table below documents the system-level test cases executed against the runni
 
 The system was implemented in full and performed as specified in every test executed. The results are summarised below in terms of what was delivered and what was demonstrated.
 
-**What was delivered.** A complete, installable web application comprising fifty-three PHP source files, a stylesheet, a client script, a twelve-table MySQL database with enforced referential integrity, and a one-step installer. The three role modules were delivered in full: sixteen administrator screens, seven technician screens and six customer screens, together with four public pages, four authentication screens and three AJAX endpoints. Every functional requirement stated in Section 4.2.1 — thirty-three administrator, seventeen technician, sixteen customer and four public requirements — is implemented.
+**What was delivered.** A complete, installable web application comprising sixty-eight PHP source files, a design-system stylesheet, a client script, a sixteen-table MySQL database with enforced referential integrity, a one-step installer with upgrade scripts for earlier installations, a one-minute welcome video, and an automated regression suite. The three role modules were delivered in full: nineteen administrator screens, nine technician screens and seven customer screens, together with five public pages, three authentication screens, a permission-checked document download script and three AJAX endpoints. Every functional requirement stated in Section 4.2.1 — thirty-seven administrator, nineteen technician, eighteen customer and nine public requirements — is implemented.
 
 **Functional results demonstrated by testing.**
 
@@ -190,9 +227,13 @@ The system was implemented in full and performed as specified in every test exec
 
 *Credentials are protected.* Passwords and security answers are stored only as bcrypt hashes. Sign-in with a wrong password was refused with a message identical to that given for an unknown account. Password change required the current password; password recovery required the security answer; and the recovered password worked on the next sign-in.
 
-*Forged and unauthenticated requests are rejected.* A submission carrying a forged CSRF token was rejected with HTTP 419. The public tracking page returned progress information while withholding the customer's e-mail address.
+*Forged and unauthenticated requests are rejected.* A submission carrying a forged CSRF token was rejected with HTTP 403. The public tracking page returned progress information while withholding the customer's e-mail address.
 
-**Non-functional results.** All fifty-three source files parse without error. Pages rendered within the two-second target on the local deployment. The interface adapts from mobile width upward, with the sidebar collapsing to a slide-over panel and wide tables scrolling within their own containers. The application derives its own base URL at runtime and functions correctly from a folder whose name contains a space. No external dependency is required other than the content delivery network supplying Bootstrap and jQuery.
+*Documents stay with the job, and only the right people see them.* A customer uploaded a warranty card and attached a photograph of the fault to a request; the assigned technician uploaded a service report and a staff-only inspection note. The customer saw the report but not the staff-only note, and a download of the note by the customer was refused; a different customer could download none of the files; the administrator saw all of them. A PHP script renamed `invoice.pdf` was rejected because its content did not match its extension, a `.php` file was rejected outright, an attempt to attach a file to another customer's request was refused, and a direct request for the private document folder was answered with HTTP 403 by the web server.
+
+*The public website is managed from the panel.* An image uploaded to the gallery appeared on the home page and disappeared when deleted; a past contract recorded with two photographs appeared on the public Past Contracts page with its photo viewer, and deleting it removed both the entry and its image files. The default welcome video was served correctly with a duration of exactly one minute.
+
+**Non-functional results.** All sixty-eight source files parse without error. Pages rendered within the two-second target on the local deployment. The interface was inspected at desktop width (1366 pixels) and at phone width (375 pixels): at phone width the document was exactly as wide as the screen, with no sideways scrolling; the sidebar slid in over the page and remained fixed at the top of the screen while the page beneath was scrolled; and wide tables scrolled within their own containers. Scroll animations completed on every element and are disabled for users who request reduced motion. The application derives its own base URL at runtime and functions correctly from a folder whose name contains a space. No external service is required: Bootstrap, Bootstrap Icons, jQuery, AOS, the typeface and the welcome video are all served from the application itself.
 
 **What was not demonstrated.** Three things, stated plainly. First, no user acceptance testing has been conducted with the organisation's staff or customers, so no claim is made about how readily they will adopt the system. Second, no measurement of the organisation's operational performance before and after deployment has been made, so the improvements in turnaround and administrative effort discussed in Section 5.5 are expected outcomes rather than observed ones. Third, the system has been tested on a local XAMPP deployment and not under sustained multi-user load on a production host.
 
@@ -208,10 +249,10 @@ The system was implemented in full and performed as specified in every test exec
 |---|---|---|---|
 | 1. Examine the existing processes | System study of the service cycle from first contact to filing, documented in Section 3.5 across ten operational areas | Chapter Three, Section 3.5; Figure 3.1 | Achieved |
 | 2. Identify the challenges of the manual system | Fourteen problems analysed by nature, cause, organisational effect and customer effect | Chapter Three, Section 3.6; Table 3.1 | Achieved |
-| 3. Design and implement a web-based system | Requirements derived from the identified problems; DFDs, use case model, ERD and database design produced; system implemented in PHP and MySQL and verified | Chapter Four; 72 of 72 system tests passed | Achieved |
-| 4. Enable customers to submit and track requests online | Customer module with self-registration, structured request form, unique service number, status timeline, request history and public tracking | Sections 4.3.4, 4.9; TC-11 to TC-18, TC-32, TC-33 | Achieved |
-| 5. Facilitate technician and assignment management by administrators | Technician records with specialisation and account control; assignment against visible workload; status control with guard conditions | Sections 4.3.2, 4.3.3; TC-19 to TC-23 | Achieved |
-| 6. Generate reports and maintain a centralised database | Twelve-table normalised database with enforced referential integrity; four administrative reports and one technician report over any date range | Sections 4.6, 4.7; TC-40 to TC-43 | Achieved |
+| 3. Design and implement a web-based system | Requirements derived from the identified problems; DFDs, use case model, ERD and database design produced; system implemented in PHP and MySQL and verified | Chapter Four; 77 of 77 system tests passed | Achieved |
+| 4. Enable customers to submit and track requests online | Customer module with self-registration, structured request form, unique service number, status timeline, request history and public tracking | Sections 4.3.4, 4.9; TC-15 to TC-24, TC-36, TC-53, TC-54 | Achieved |
+| 5. Facilitate technician and assignment management by administrators | Technician records with specialisation and account control; assignment against visible workload; status control with guard conditions | Sections 4.3.2, 4.3.3; TC-25 to TC-35 | Achieved |
+| 6. Generate reports and maintain a centralised database | Sixteen-table normalised database with enforced referential integrity, keeping each job's documents with its record; four administrative reports and one technician report over any date range | Sections 4.6, 4.7; TC-46 to TC-49, TC-53 to TC-66 | Achieved |
 
 All six specific objectives were achieved. The general objective — to implement a system that improves service delivery, enhances operational efficiency and facilitates effective management of repair and maintenance activities — was achieved to the extent that a working system delivering those capabilities now exists and has been verified. Whether the organisation realises the improvement in practice depends on deployment and adoption, which Section 5.7 addresses.
 
@@ -221,17 +262,17 @@ All six specific objectives were achieved. The general objective — to implemen
 
 **RQ2 — What challenges are associated with the manual system?** Answered in Section 3.6. Fourteen problems were identified, and their common root is that operational information is captured inconsistently, stored in a form that cannot be searched or aggregated, and visible only to whoever holds the paper.
 
-**RQ3 — How can a web-based system be designed and implemented to automate these operations?** Answered by Chapter Four and demonstrated by the implementation. A three-layer architecture with PHP in the application layer and MySQL in the data layer, structured around a five-state service request life cycle, with role-separated modules over a single normalised database. Seventy-two system tests confirm that the design was realised.
+**RQ3 — How can a web-based system be designed and implemented to automate these operations?** Answered by Chapter Four and demonstrated by the implementation. A three-layer architecture with PHP in the application layer and MySQL in the data layer, structured around a five-state service request life cycle, with role-separated modules over a single normalised database. Seventy-seven system tests confirm that the design was realised.
 
-**RQ4 — In what ways can the system enable customers to submit and track requests online?** Through self-registration establishing an authenticated identity; a structured, validated request form; a unique service number issued on acceptance; a dashboard of totals by status; a filterable request history; a four-stage progress timeline showing the assigned technician; visibility of the repair record and charge on completion; the ability to cancel a request not yet started; and a public tracking page usable without signing in. Test cases TC-11 to TC-18 and TC-32 to TC-33 confirm these in operation.
+**RQ4 — In what ways can the system enable customers to submit and track requests online?** Through self-registration establishing an authenticated identity; a structured, validated request form; a unique service number issued on acceptance; a dashboard of totals by status; a filterable request history; a four-stage progress timeline showing the assigned technician; visibility of the repair record and charge on completion; the ability to cancel a request not yet started; and a public tracking page usable without signing in. Customers can also attach warranty cards, receipts and photographs of the fault to their requests, so the technician sees the problem before arriving. Test cases TC-15 to TC-24, TC-36 and TC-53 to TC-54 confirm these in operation.
 
-**RQ5 — How can the system facilitate technician and assignment management?** By maintaining technician records including specialisation and account state; by presenting, at the moment of assignment, each technician's current open and completed job counts, so allocation is made on evidence rather than recollection; by recording who assigned each job, to whom, when and with what instruction; by permitting reassignment while a job remains open; and by refusing to delete a technician holding service history. Test cases TC-19 to TC-23 confirm the assignment path.
+**RQ5 — How can the system facilitate technician and assignment management?** By maintaining technician records including specialisation and account state; by presenting, at the moment of assignment, each technician's current open and completed job counts, so allocation is made on evidence rather than recollection; by recording who assigned each job, to whom, when and with what instruction; by permitting reassignment while a job remains open; and by refusing to delete a technician holding service history. Test cases TC-25 to TC-35 confirm the assignment and repair path.
 
-**RQ6 — To what extent can the system generate accurate reports and maintain a centralised database?** To a substantial extent. The database holds all operational data in twelve normalised tables with foreign key constraints, and the five reports are computed directly from the transaction records rather than from separately maintained tallies, which is what makes them accurate by construction. Two qualifications apply: the reports cover requests, completed services, technician activity and charges, and do not extend to profitability, since costs are not captured; and accuracy depends on technicians recording their work, which is an organisational discipline rather than a technical guarantee.
+**RQ6 — To what extent can the system generate accurate reports and maintain a centralised database?** To a substantial extent. The database holds all operational data in sixteen normalised tables with foreign key constraints, and the five reports are computed directly from the transaction records rather than from separately maintained tallies, which is what makes them accurate by construction. Two qualifications apply: the reports cover requests, completed services, technician activity and charges, and do not extend to profitability, since costs are not captured; and accuracy depends on technicians recording their work, which is an organisational discipline rather than a technical guarantee.
 
 ### 5.5.3 Results against the identified problems
 
-Each of the fourteen problems of Section 3.6 is addressed by an implemented and tested capability. Structured, validated forms replace unstructured handwriting (P1). A centralised database with deletion guards replaces vulnerable single-copy paper (P2). Indexed search on six fields replaces sequential reading (P3). A master customer register with unique e-mail addresses replaces repeated part-records (P4). Direct online submission at any hour replaces the chain of human handovers (P5). Assignment against visible workload replaces recollection (P6). A five-state life cycle with recorded transitions replaces the invisible "out" state (P7). A shared written record — fault description, assignment instruction, administrator remark, repair record — replaces undocumented conversation (P8). Date-range reports replace manual tallying (P9). Customer dashboards, history and tracking replace the closed record (P10). Dashboard counts and reports replace impression (P11). Hashing, role and ownership checks, prepared statements, CSRF tokens, session control and an audit log replace unprotected paper (P12). The technician activity report replaces assessment by opinion (P13). Automation of recording, routing, counting and searching replaces clerical labour (P14).
+Each of the fourteen problems of Section 3.6 is addressed by an implemented and tested capability. Structured, validated forms replace unstructured handwriting (P1). A centralised database with deletion guards replaces vulnerable single-copy paper (P2). Indexed search on six fields replaces sequential reading (P3). A master customer register with unique e-mail addresses replaces repeated part-records (P4). Direct online submission at any hour replaces the chain of human handovers (P5). Assignment against visible workload replaces recollection (P6). A five-state life cycle with recorded transitions replaces the invisible "out" state (P7). A shared written record — fault description, assignment instruction, administrator remark, repair record and the documents attached to the job — replaces undocumented conversation (P8). Date-range reports replace manual tallying (P9). Customer dashboards, history and tracking replace the closed record (P10). Dashboard counts and reports replace impression (P11). Hashing, role and ownership checks, prepared statements, CSRF tokens, session control and an audit log replace unprotected paper (P12). The technician activity report replaces assessment by opinion (P13). Automation of recording, routing, counting and searching replaces clerical labour (P14).
 
 Two of these deserve a qualification. The remedy for P5 removes the delay in *processing* a request, not the delay in *performing* the work, which remains bounded by technician availability. The remedy for P13 supplies the data on which performance can be assessed; whether it is used fairly is a management matter, not a system property.
 
@@ -257,11 +298,11 @@ The study began from the observation that the organisation manages its repair op
 
 The literature reviewed supported this diagnosis and shaped the response. Management Information Systems theory supplied the framework: operational transactions captured in a single authoritative repository and returned to management as ordered information. Empirical studies of computerised maintenance management established that such systems produce large improvements in responsiveness, including in low-resource African settings, and that requirements should be derived from analysis of existing practice. Analysis of existing commercial systems established that none fits a small Liberian repair enterprise, principally on cost, functional breadth and the general absence of any customer-facing facility — the research gap that this study addresses.
 
-A web-based system was then designed and implemented. Its design was expressed in the standard analysis models: data flow diagrams at context, first and second levels; a use case model covering three authenticated actors and the public visitor; and an entity relationship diagram over twelve entities with primary keys, foreign keys, cardinalities and referential actions specified. The physical database was designed table by table in third normal form. A three-layer architecture separated presentation, application logic and data. The system was implemented in PHP 8 over MySQL, with HTML, CSS, JavaScript, AJAX, jQuery and Bootstrap in the presentation layer, on the XAMPP stack.
+A web-based system was then designed and implemented. Its design was expressed in the standard analysis models: data flow diagrams at context, first and second levels; a use case model covering three authenticated actors and the public visitor; and an entity relationship diagram over sixteen entities with primary keys, foreign keys, cardinalities and referential actions specified. The physical database was designed table by table in third normal form. A three-layer architecture separated presentation, application logic and data. The system was implemented in PHP 8 over MySQL, with HTML, CSS, JavaScript, AJAX, jQuery, Bootstrap and the AOS animation library in a responsive presentation layer, on the XAMPP stack.
 
-The implemented system provides an administrator module supporting dashboard monitoring, brand and service type management, technician management, request assignment against visible workload, status control, completed-service review, customer management, page content management, search and five report types; a technician module supporting the viewing of assigned work, the recording of repair activity and charges, status progression, completion, personal reporting and search; and a customer module supporting self-registration, online request submission, status tracking, request history and access to completed repair records and charges. Access to every module is controlled by authenticated sessions, hashed credentials, role and ownership checks, server-side validation, prepared statements, CSRF tokens and an audit trail.
+The implemented system provides an administrator module supporting dashboard monitoring, brand and service type management, technician management, request assignment against visible workload, status control, completed-service review, customer management, page content management, search, five report types, document management, and management of the home page's images, one-minute welcome video and past-contracts showcase; a technician module supporting the viewing of assigned work, the recording of repair activity and charges, the uploading of service reports and photographs, status progression, completion, personal reporting and search; and a customer module supporting self-registration, online request submission, the uploading of warranty cards, receipts and photographs, status tracking, request history and access to completed repair records and charges. Access to every module is controlled by authenticated sessions, hashed credentials, role and ownership checks, server-side validation, prepared statements, CSRF tokens and an audit trail.
 
-Testing was conducted at four levels. Unit testing verified the validation, escaping, hashing, token and formatting routines against valid, invalid and boundary input. Integration testing verified sixteen interfaces between modules. System testing exercised the complete application through its HTTP interface across seventy-two checks covering public pages, access guards, registration, authentication, CSRF protection, the full service workflow from submission through assignment and repair to completion, cross-role authorisation, the AJAX endpoints, reporting and password management. All seventy-two passed. A user acceptance protocol of fifteen criteria has been defined and is ready for execution with the organisation's staff and customers; it has not yet been carried out, and no acceptance findings are claimed.
+Testing was conducted at four levels. Unit testing verified the validation, escaping, hashing, token and formatting routines against valid, invalid and boundary input. Integration testing verified twenty-one interfaces between modules. System testing exercised the complete application through its HTTP interface across seventy-seven automated checks covering public pages, access guards, registration, authentication, CSRF protection, the full service workflow from submission through assignment and repair to completion, cross-role authorisation, the AJAX endpoints, reporting, document uploads and their access rules, website media, past contracts and password management. All seventy-seven passed. A user acceptance protocol of eighteen criteria has been defined and is ready for execution with the organisation's staff and customers; it has not yet been carried out, and no acceptance findings are claimed.
 
 **The six specific objectives were achieved.** The existing processes were examined and documented; the challenges of the manual system were identified and analysed; a web-based system was designed and implemented; customers can submit and track requests online; administrators can manage technicians and assignments efficiently and on the basis of visible evidence; and accurate reports are generated from a centralised database.
 
@@ -275,7 +316,7 @@ Three limitations bound these conclusions. The system depends on internet connec
 
 ### 5.7.1 To Two Brothers Refrigeration Repairing Center
 
-**Complete the organisational information before deployment.** Chapter Three carries verification markers wherever an organisational fact was unavailable — the year of establishment, the founders, the legal form, staff numbers, the exact address, and whether the organisation has official mission and vision statements. These should be supplied and the report completed. The About Us and Contact Us pages ship with placeholder contact details that must be replaced through the page management screen before the system is made publicly available.
+**Replace the placeholder content before going live.** The About Us and Contact Us pages ship with placeholder contact details, and the partner directory with placeholder entries; these must be replaced through the page and partner management screens before the system is made publicly available. Upload real photographs of the workshop, the team and completed jobs through Home Page Media, record a short welcome video of the centre to replace the built-in one, and add genuine past contracts with their photographs — naming a client only with that client's permission.
 
 **Deploy on a hosted server rather than a single office computer.** The system's principal benefit to customers — the ability to submit and track requests from their own devices — requires that it be reachable from outside the premises. A modest shared hosting account providing PHP 8 and MySQL is sufficient. Obtain a TLS certificate so that traffic is encrypted; the session cookie is already configured to set its secure flag automatically when HTTPS is present.
 
@@ -285,7 +326,7 @@ Three limitations bound these conclusions. The system depends on internet connec
 
 **Train every user, and appoint one person as system owner.** Half a day of structured training for the administrator, and an hour for each technician, is sufficient for the functions provided. One person — most naturally the proprietor or senior administrator — should hold responsibility for the administrator account, for adding and disabling technician accounts, and for keeping the brand and service type catalogues current.
 
-**Establish a backup routine before the system carries real data.** Export the `acrms` database daily through phpMyAdmin or `mysqldump`, and keep at least one copy off the premises. The centralised database removes the risk of losing one register; it introduces the risk of losing everything at once if it is never backed up. Test a restore at least once, so that the procedure is known to work.
+**Establish a backup routine before the system carries real data.** Export the `acrms` database daily through phpMyAdmin or `mysqldump`, copy the `uploads` folder with it — the documents and photographs live there, not in the database — and keep at least one copy off the premises. The centralised database removes the risk of losing one register; it introduces the risk of losing everything at once if it is never backed up. Test a restore at least once, so that the procedure is known to work.
 
 **Use the reports.** The technician activity report and the completed services report exist to be read, not merely to be available. Reviewing them monthly will show which service types dominate demand, how turnaround is trending, how work is distributed among technicians, and what is being charged — none of which the organisation could previously see. Treat average turnaround as the headline measure of whether the system is delivering its intended benefit.
 
@@ -293,15 +334,15 @@ Three limitations bound these conclusions. The system depends on internet connec
 
 ### 5.7.2 To system administrators
 
-Change the seeded administrator password immediately on first sign-in, and require each technician to change theirs. Set `APP_DEBUG` to `false` in `config/config.php` before the system leaves the development machine; leaving it true displays internal error detail and prints the demonstration credentials on the sign-in page. Delete `install.php` once installation is complete, since it can rebuild the database and destroy all data. Disable rather than delete accounts when staff leave, so that service history is preserved. Keep the brand and service type catalogues current, since they determine what customers can select. Review the enquiry list regularly, as the contact form sends no notification. Review the activity log periodically for repeated failed sign-ins against any account.
+Change the seeded administrator password immediately on first sign-in, and require each technician to change theirs. Set `APP_DEBUG` to `false` in `config/config.php` before the system leaves the development machine; leaving it true displays internal error detail and prints the demonstration credentials on the sign-in page. Delete `install.php` once installation is complete, since it can rebuild the database and destroy all data. Disable rather than delete accounts when staff leave, so that service history is preserved. Keep the brand and service type catalogues current, since they determine what customers can select. Review the enquiry list regularly, as the contact form sends no notification. Review the activity log periodically for repeated failed sign-ins against any account and for refused document downloads. Mark internal notes and cost documents *staff only* before uploading them to a request, since every other file on a request is visible to its customer. Keep the hosting account's upload limit at or above 40 MB so that welcome videos can be replaced. Re-run the regression suite against a test copy of the database after any change to the code.
 
 ### 5.7.3 To technicians
 
-Record the work at the time it is done, not from memory at the end of the week; the value of the record depends on its accuracy. Describe the diagnosis as well as the repair, since the next technician to attend that unit will read it. Record parts used, so that recurring component failures become visible. Enter the charge accurately, since it is what the customer sees and what the reports total. Use *Save progress* when a job is interrupted — for a part, for instance — rather than leaving it unrecorded, so that the organisation can see why the job is open. Mark work as started when arriving on site, since this is what tells the customer and the administrator that the job is under way. Keep the specialisation field on the profile current, as the administrator uses it when assigning work.
+Record the work at the time it is done, not from memory at the end of the week; the value of the record depends on its accuracy. Describe the diagnosis as well as the repair, since the next technician to attend that unit will read it. Record parts used, so that recurring component failures become visible. Enter the charge accurately, since it is what the customer sees and what the reports total. Use *Save progress* when a job is interrupted — for a part, for instance — rather than leaving it unrecorded, so that the organisation can see why the job is open. Mark work as started when arriving on site, since this is what tells the customer and the administrator that the job is under way. Keep the specialisation field on the profile current, as the administrator uses it when assigning work. Upload the service report and photographs of the finished work to the job before closing it, so the customer and the office have the same record.
 
 ### 5.7.4 To customers
 
-Register once and use the same account for every request, so that a service history accumulates against your equipment. Describe the fault as fully as possible — when it began, what the unit does or fails to do, any unusual sound, smell or leak — since the technician plans the visit from that description. Give a service location detailed enough to be found without a telephone call, and a contact number that will be answered on the day. Retain the service number issued on submission; it is the fastest way to identify a request in any enquiry. Check the status online before telephoning. Cancel a request that is no longer needed while it is still unstarted, so that the technician's time is not wasted.
+Register once and use the same account for every request, so that a service history accumulates against your equipment. Describe the fault as fully as possible — when it began, what the unit does or fails to do, any unusual sound, smell or leak — since the technician plans the visit from that description. Give a service location detailed enough to be found without a telephone call, and a contact number that will be answered on the day. Retain the service number issued on submission; it is the fastest way to identify a request in any enquiry. Check the status online before telephoning. Cancel a request that is no longer needed while it is still unstarted, so that the technician's time is not wasted. Attach a photograph of the unit's rating plate and of the fault when booking, and keep warranty cards and receipts in My Documents so they are at hand when needed.
 
 ### 5.7.5 To future developers and researchers
 
@@ -317,7 +358,7 @@ The following capabilities are **not** part of the current implementation and ar
 
 **E-mail notification.** The same events delivered by electronic mail, together with a copy of the completed service record. This would also permit conventional password recovery by e-mail link, replacing the security-question mechanism that the present system uses because no mail infrastructure exists.
 
-**Mobile application.** A native Android application for technicians would allow job details to be carried into the field, work to be recorded where connectivity is intermittent, and records to be synchronised when a connection returns — addressing directly the internet dependence acknowledged in Section 1.6.2. Photographs of the unit before and after the repair could be attached from the device camera.
+**Mobile application.** A native Android application for technicians would allow job details to be carried into the field, work to be recorded where connectivity is intermittent, and records to be synchronised when a connection returns — addressing directly the internet dependence acknowledged in Section 1.6.2. Photographs can already be uploaded from a phone's browser; a native application would add capture and upload while offline.
 
 **Online payment.** The system records charges but does not settle them. Integration with a Liberian mobile money service would allow customers to pay from the request detail screen, with the payment recorded against the service. This would extend the reports from charges recorded to revenue collected, and would surface outstanding balances.
 
@@ -330,5 +371,7 @@ The following capabilities are **not** part of the current implementation and ar
 **Advanced analytics.** With sufficient accumulated data: demand patterns by month and by area, failure rates by brand and by model, technician performance trends, and profitability by service type once costs are captured. These would support decisions on staffing, pricing and the equipment brands the centre chooses to specialise in.
 
 **Predictive maintenance.** The longest-term possibility. With a sufficient history of faults, service intervals and equipment ages, the likelihood of failure for a given unit could be estimated and maintenance scheduled before it occurs. This depends on data the system is only now beginning to accumulate, and should be regarded as a direction rather than a near-term plan.
+
+**Document versioning and electronic signature.** Documents are currently replaced by uploading a new file. Keeping earlier versions, and allowing a customer to sign a completion note or quotation on screen, would make the document record suitable for formal service agreements.
 
 **Customer feedback and rating.** A short rating and comment captured after each completed service would give management a direct measure of satisfaction to set alongside the operational measures the reports already provide, and would complete the feedback loop that Management Information Systems theory identifies as essential to a functioning information system.

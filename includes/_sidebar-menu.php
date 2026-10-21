@@ -1,23 +1,25 @@
 <?php
-/** Sidebar link list. Included twice (fixed sidebar and offcanvas). */
+/** Sidebar link list, grouped. */
 /** @var array $menu */
 /** @var string $activeMenu */
+/** @var array $menuCounts */
 ?>
-<ul class="nav flex-column p-2">
-    <?php foreach ($menu as [$key, $label, $icon, $path]): ?>
-        <li class="nav-item">
-            <a class="nav-link<?= $activeMenu === $key ? ' active' : '' ?>" href="<?= url($path) ?>">
-                <i class="bi bi-<?= e($icon) ?>"></i>
-                <span><?= e($label) ?></span>
-            </a>
-        </li>
-    <?php endforeach; ?>
-    <li class="nav-item mt-2 pt-2 border-top">
-        <a class="nav-link" href="<?= url('index.php') ?>"><i class="bi bi-house"></i> <span>Public Site</span></a>
-    </li>
-    <li class="nav-item">
-        <a class="nav-link text-danger" href="<?= url('auth/logout.php') ?>">
-            <i class="bi bi-box-arrow-right"></i> <span>Sign Out</span>
+<nav class="nav flex-column">
+    <?php foreach ($menu as $entry): ?>
+        <?php if (is_string($entry)): ?>
+            <div class="sb-label"><?= e($entry) ?></div>
+            <?php continue; ?>
+        <?php endif; ?>
+        <?php [$key, $label, $icon, $path] = $entry; ?>
+        <a class="nav-link<?= $activeMenu === $key ? ' active' : '' ?>" href="<?= url($path) ?>"
+           <?= $activeMenu === $key ? 'aria-current="page"' : '' ?>>
+            <i class="bi bi-<?= e($icon) ?>"></i>
+            <span><?= e($label) ?></span>
+            <?php if (!empty($menuCounts[$key])): ?>
+                <span class="count"><?= (int) $menuCounts[$key] ?></span>
+            <?php endif; ?>
         </a>
-    </li>
-</ul>
+    <?php endforeach; ?>
+    <div class="sb-label">Site</div>
+    <a class="nav-link" href="<?= url('index.php') ?>"><i class="bi bi-globe2"></i> <span>Public Site</span></a>
+</nav>

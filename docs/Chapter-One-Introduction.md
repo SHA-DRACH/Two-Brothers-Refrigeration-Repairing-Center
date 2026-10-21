@@ -139,7 +139,11 @@ The study covers the analysis of the existing repair and maintenance management 
 
 *User authentication* comprises role-separated login for administrators, technicians and customers, hashed password storage, session-based access control, controlled logout, and password recovery.
 
-Technologically, the scope is limited to a web application implemented in PHP with a MySQL database, using HTML, CSS, JavaScript, AJAX, jQuery and Bootstrap in the presentation layer, developed and deployed on the XAMPP stack and tested in the Google Chrome, Mozilla Firefox, Microsoft Edge and Opera browsers.
+*Document management* comprises the uploading, viewing, downloading and deletion of documents by all three roles — warranty cards, purchase receipts and photographs of faults by customers; service reports, photographs of work and parts receipts by technicians; and invoices, quotations, agreements and policies by administrators — with each document optionally attached to a service request and visible only to the people entitled to see it.
+
+*Public website content* comprises the editable About Us and Contact Us pages, a home page whose hero slideshow and photo gallery are drawn from images uploaded by the administrator, a one-minute welcome video that the administrator may replace, and a showcase of past contracts with their photographs.
+
+Technologically, the scope is limited to a web application implemented in PHP with a MySQL database, using HTML, CSS, JavaScript, AJAX, jQuery, Bootstrap and the AOS (Animate On Scroll) library in a responsive presentation layer, developed and deployed on the XAMPP stack and tested in the Google Chrome, Mozilla Firefox, Microsoft Edge and Opera browsers.
 
 ### 1.6.2 Limitations
 

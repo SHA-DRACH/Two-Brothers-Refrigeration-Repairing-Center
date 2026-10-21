@@ -30,6 +30,8 @@ if ($serviceNumber !== '') {
     $notFound = ($request === null);
 }
 
+$hasHero = true;
+$activeNav = 'track';
 include __DIR__ . '/includes/public-header.php';
 
 $headerTitle    = 'Track a Service Request';
@@ -39,15 +41,16 @@ $headerCrumb    = 'Track Request';
 include __DIR__ . '/includes/page-header.php';
 ?>
 
-<div class="container py-5">
+<div class="container page-body pb-5">
     <div class="row justify-content-center">
         <div class="col-lg-8">
-            <form method="get" class="row g-2 mb-4">
-                <div class="col-sm-8">
-                    <input type="text" class="form-control form-control-lg text-mono" name="servicenumber"
+            <form method="get" class="card p-3 p-md-4 mb-4 flex-row flex-wrap gap-2" data-aos="fade-up">
+                <div class="flex-grow-1">
+                    <label class="visually-hidden" for="servicenumber">Service number</label>
+                    <input id="servicenumber" type="text" class="form-control form-control-lg text-mono" name="servicenumber"
                            value="<?= e($serviceNumber) ?>" placeholder="TB-<?= date('Y') ?>-000000" required>
                 </div>
-                <div class="col-sm-4 d-grid">
+                <div class="d-grid">
                     <button class="btn btn-primary btn-lg" type="submit"><i class="bi bi-search"></i> Track</button>
                 </div>
             </form>
@@ -62,7 +65,7 @@ include __DIR__ . '/includes/page-header.php';
 
             <?php if ($request): ?>
                 <?php $status = (int) $request['status']; ?>
-                <div class="card">
+                <div class="card" data-aos="fade-up">
                     <div class="card-header d-flex flex-wrap justify-content-between align-items-center gap-2">
                         <span class="text-mono"><?= e($request['servicenumber']) ?></span>
                         <?= statusPill($status) ?>
@@ -84,7 +87,15 @@ include __DIR__ . '/includes/page-header.php';
                             <?php endif; ?>
                         </dl>
 
-                        <h2 class="h6 mb-3">Progress</h2>
+                        <?php $stage = match ($status) { STATUS_NEW => 1, STATUS_ASSIGNED => 2, STATUS_IN_PROGRESS => 3, STATUS_COMPLETED => 4, default => 0 }; ?>
+                        <?php if ($status !== STATUS_CANCELLED): ?>
+                        <div class="progress-steps mb-4">
+                            <?php foreach ([['inbox', 'Received'], ['person-check', 'Assigned'], ['gear-wide-connected', 'In progress'], ['check2-circle', 'Completed']] as $i => [$ic, $lb]): ?>
+                                <div class="ps<?= $i < $stage ? ' done' : '' ?>"><span class="dot"><i class="bi bi-<?= $ic ?>"></i></span><?= $lb ?></div>
+                            <?php endforeach; ?>
+                        </div>
+                        <?php endif; ?>
+                        <h2 class="h6 mb-3">Timeline</h2>
                         <ul class="timeline">
                             <li>
                                 <strong>Request received</strong>
@@ -120,7 +131,7 @@ include __DIR__ . '/includes/page-header.php';
                             </div>
                         <?php endif; ?>
                     </div>
-                    <div class="card-footer bg-white small text-secondary">
+                    <div class="card-footer small text-secondary">
                         <i class="bi bi-shield-lock"></i>
                         Customer contact details and the full repair record are visible only after signing in.
                         <a href="<?= url('auth/login.php') ?>">Sign in</a> to view the complete record.

@@ -55,17 +55,18 @@ if (isPost()) {
     }
 }
 
+$bareLayout = true;
+$authWide = true;
+$authHeading = 'Create your customer account.';
+$authText = 'One account keeps every request, technician visit, charge and document for your air conditioners.';
 include dirname(__DIR__) . '/includes/public-header.php';
+include dirname(__DIR__) . '/includes/auth-shell-start.php';
 ?>
 
-<div class="auth-wrapper">
-    <div class="auth-card wide">
-        <div class="card">
-            <div class="card-body p-4 p-md-5">
-                <div class="text-center mb-4">
-                    <i class="bi bi-person-plus display-6 text-primary"></i>
-                    <h1 class="h4 mt-2 mb-1">Create a customer account</h1>
-                    <p class="text-secondary small mb-0">
+
+                <div class="mb-4">
+                    <h1 class="h3 mb-1">Create a customer account</h1>
+                    <p class="text-secondary mb-0">
                         Registration is required so that your service requests can be tracked and retained.
                     </p>
                 </div>
@@ -151,9 +152,6 @@ include dirname(__DIR__) . '/includes/public-header.php';
                         </div>
                     </div>
                 </form>
-            </div>
-        </div>
-    </div>
-</div>
-
+            
+<?php include dirname(__DIR__) . '/includes/auth-shell-end.php'; ?>
 <?php include dirname(__DIR__) . '/includes/public-footer.php'; ?>

@@ -81,7 +81,7 @@ include dirname(__DIR__) . '/includes/panel-header.php';
 
                     <dt class="col-sm-12 fw-normal text-secondary mt-3">Problem you reported</dt>
                     <dd class="col-sm-12 mb-0">
-                        <div class="border rounded p-3 bg-light"><?= nl2br(e($request['problem'])) ?></div>
+                        <div class="note-box"><?= nl2br(e($request['problem'])) ?></div>
                     </dd>
                 </dl>
 
@@ -116,7 +116,7 @@ include dirname(__DIR__) . '/includes/panel-header.php';
                         <dd class="col-sm-8 mb-0"><?= e(fmtDate($request['completiondate'], true)) ?></dd>
                     </dl>
                 </div>
-                <div class="card-footer bg-white small text-secondary">
+                <div class="card-footer small text-secondary">
                     Charges are recorded for your reference. Payment is settled directly with the centre;
                     the system does not process payments.
                 </div>
@@ -196,5 +196,7 @@ include dirname(__DIR__) . '/includes/panel-header.php';
         <?php endif; ?>
     </div>
 </div>
+
+<?php include dirname(__DIR__) . '/includes/_request-documents.php'; ?>
 
 <?php include dirname(__DIR__) . '/includes/panel-footer.php'; ?>

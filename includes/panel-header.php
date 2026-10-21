@@ -1,51 +1,91 @@
 <?php
 /**
  * Shared header and sidebar for the three authenticated panels.
- * Expects $pageTitle and (optionally) $activeMenu to be set beforehand.
- * The menu rendered is determined by the role held in the session, so a
- * user never sees navigation belonging to another role.
+ * Expects $pageTitle and (optionally) $activeMenu, $pageSubtitle and
+ * $pageActions to be set beforehand. The menu rendered is determined by the
+ * role held in the session, so a user never sees navigation belonging to
+ * another role.
+ *
+ * Layout: the sidebar is fixed to the viewport (it does not scroll with the
+ * page; long menus scroll inside it), and the top bar sticks to the top.
  */
 require_once dirname(__DIR__) . '/includes/functions.php';
 
-$pageTitle  = $pageTitle  ?? 'Dashboard';
-$activeMenu = $activeMenu ?? '';
-$role       = (string) currentRole();
+$pageTitle    = $pageTitle    ?? 'Dashboard';
+$pageSubtitle = $pageSubtitle ?? '';
+$activeMenu   = $activeMenu   ?? '';
+$role         = (string) currentRole();
 
-/** Sidebar definition for each role: [key, label, icon, path]. */
+/* Unread / waiting counts shown beside menu entries. */
+$menuCounts = [];
+try {
+    if ($role === 'admin') {
+        $menuCounts['assign']    = countRows('SELECT COUNT(*) FROM tblrequest WHERE status = ?', [STATUS_NEW]);
+        $menuCounts['enquiries'] = countRows('SELECT COUNT(*) FROM tblenquiry WHERE isread = 0');
+    } elseif ($role === 'technician') {
+        $menuCounts['assigned'] = countRows(
+            'SELECT COUNT(*) FROM tblassignment a JOIN tblrequest r ON r.id = a.requestid
+              WHERE a.technicianid = ? AND r.status = ?', [currentUserId(), STATUS_ASSIGNED]);
+    }
+} catch (Throwable) {
+    $menuCounts = [];
+}
+
+/**
+ * Sidebar definition for each role. A string entry starts a new group;
+ * an array entry is [key, label, icon, path].
+ */
 $menus = [
     'admin' => [
-        ['dashboard',   'Dashboard',          'speedometer2',      'admin/index.php'],
+        'Overview',
+        ['dashboard',   'Dashboard',          'grid-1x2',          'admin/index.php'],
+        ['search',      'Search',             'search',            'admin/search.php'],
+        'Service desk',
         ['requests',    'Service Requests',   'inbox',             'admin/requests.php'],
         ['assign',      'Pending Assignment', 'person-plus',       'admin/requests.php?status=0'],
         ['completed',   'Completed Services', 'check2-circle',     'admin/completed.php'],
+        ['reports',     'Reports',            'bar-chart-line',    'admin/reports.php'],
+        'Documents & media',
+        ['documents',   'Documents',          'folder2-open',      'admin/documents.php'],
+        ['media',       'Home Page Media',    'images',            'admin/media.php'],
+        ['contracts',   'Past Contracts',     'briefcase',         'admin/contracts.php'],
+        'People',
         ['technicians', 'Technicians',        'people',            'admin/technicians.php'],
         ['customers',   'Registered Users',   'person-badge',      'admin/customers.php'],
+        'Catalogue & website',
         ['brands',      'AC Brands',          'tags',              'admin/brands.php'],
         ['servicetypes','Service Types',      'list-check',        'admin/service-types.php'],
-        ['search',      'Search',             'search',            'admin/search.php'],
-        ['reports',     'Reports',            'bar-chart-line',    'admin/reports.php'],
         ['pages',       'Manage Pages',       'file-earmark-text', 'admin/pages.php'],
         ['partners',    'Partner Stores',     'shop',              'admin/partners.php'],
         ['enquiries',   'Enquiries',          'envelope',          'admin/enquiries.php'],
+        'Account',
         ['profile',     'My Profile',         'person-circle',     'admin/profile.php'],
         ['password',    'Change Password',    'shield-lock',       'admin/change-password.php'],
     ],
     'technician' => [
-        ['dashboard', 'Dashboard',         'speedometer2',  'technician/index.php'],
-        ['assigned',  'Assigned Services', 'clipboard-check','technician/assigned.php'],
-        ['completed', 'Completed Services','check2-circle', 'technician/completed.php'],
-        ['search',    'Search',            'search',        'technician/search.php'],
-        ['reports',   'Reports',           'bar-chart-line','technician/reports.php'],
-        ['profile',   'My Profile',        'person-circle', 'technician/profile.php'],
-        ['password',  'Change Password',   'shield-lock',   'technician/change-password.php'],
+        'Overview',
+        ['dashboard', 'Dashboard',          'grid-1x2',        'technician/index.php'],
+        ['search',    'Search',             'search',          'technician/search.php'],
+        'My work',
+        ['assigned',  'Assigned Services',  'clipboard-check', 'technician/assigned.php'],
+        ['completed', 'Completed Services', 'check2-circle',   'technician/completed.php'],
+        ['documents', 'Job Documents',      'folder2-open',    'technician/documents.php'],
+        ['reports',   'Reports',            'bar-chart-line',  'technician/reports.php'],
+        'Account',
+        ['profile',   'My Profile',         'person-circle',   'technician/profile.php'],
+        ['password',  'Change Password',    'shield-lock',     'technician/change-password.php'],
     ],
     'customer' => [
-        ['dashboard', 'Dashboard',        'speedometer2',    'customer/index.php'],
-        ['new',       'New Service Request','plus-circle',   'customer/new-request.php'],
-        ['requests',  'My Requests',      'card-list',       'customer/requests.php'],
-        ['history',   'Service History',  'clock-history',   'customer/requests.php?status=3'],
-        ['profile',   'My Profile',       'person-circle',   'customer/profile.php'],
-        ['password',  'Change Password',  'shield-lock',     'customer/change-password.php'],
+        'Overview',
+        ['dashboard', 'Dashboard',           'grid-1x2',      'customer/index.php'],
+        'Services',
+        ['new',       'New Service Request', 'plus-circle',   'customer/new-request.php'],
+        ['requests',  'My Requests',         'card-list',     'customer/requests.php'],
+        ['history',   'Service History',     'clock-history', 'customer/requests.php?status=3'],
+        ['documents', 'My Documents',        'folder2-open',  'customer/documents.php'],
+        'Account',
+        ['profile',   'My Profile',          'person-circle', 'customer/profile.php'],
+        ['password',  'Change Password',     'shield-lock',   'customer/change-password.php'],
     ],
 ];
 
@@ -57,71 +97,106 @@ $roleLabel = match ($role) {
     'customer'   => 'Customer',
     default      => 'User',
 };
+
+/** Two-letter initials for the avatar. */
+$initials = static function (string $name): string {
+    $parts = preg_split('/\s+/', trim($name)) ?: [];
+    $first = mb_substr($parts[0] ?? 'U', 0, 1);
+    $last  = count($parts) > 1 ? mb_substr((string) end($parts), 0, 1) : '';
+    return mb_strtoupper($first . $last);
+};
+$userInitials = $initials(currentUserName() ?: 'User');
 ?>
 <!doctype html>
-<html lang="en" data-bs-theme="light">
+<html lang="en" data-bs-theme="light" class="no-js">
 <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title><?= e($pageTitle) ?> &middot; <?= e($roleLabel) ?> &middot; <?= e(APP_SHORTNAME) ?></title>
+    <script>document.documentElement.classList.remove('no-js');</script>
     <link href="<?= asset('assets/vendor/bootstrap.min.css') ?>" rel="stylesheet">
     <link href="<?= asset('assets/vendor/bootstrap-icons.css') ?>" rel="stylesheet">
+    <link href="<?= asset('assets/vendor/aos.css') ?>" rel="stylesheet">
     <link href="<?= asset('assets/css/style.css') ?>" rel="stylesheet">
 </head>
 <body class="panel-body role-<?= e($role) ?>"<?= !empty($statsEndpoint) ? ' data-stats-endpoint="' . e($statsEndpoint) . '"' : '' ?>>
 
-<nav class="navbar acrms-navbar navbar-dark sticky-top px-3">
-    <div class="d-flex align-items-center gap-2">
-        <button class="btn btn-sm btn-outline-light d-lg-none" type="button"
-                data-bs-toggle="offcanvas" data-bs-target="#sidebarOffcanvas" aria-label="Open menu">
-            <i class="bi bi-list"></i>
-        </button>
-        <a class="navbar-brand d-flex align-items-center gap-2 mb-0" href="<?= url(dashboardFor($role)) ?>">
-            <i class="bi bi-snow2 fs-4"></i>
-            <span>
+<div class="app-shell">
+    <!-- Sidebar: fixed to the viewport on every screen size; slides in on small screens -->
+    <aside class="app-sidebar" id="appSidebar" aria-label="<?= e($roleLabel) ?> menu">
+        <a class="sb-brand" href="<?= url(dashboardFor($role)) ?>">
+            <span class="brand-mark"><i class="bi bi-snow2"></i></span>
+            <span class="brand-text">
                 <strong><?= e(APP_SHORTNAME) ?></strong>
-                <small class="d-none d-sm-block lh-1 opacity-75"><?= e($roleLabel) ?> Panel</small>
+                <small><?= e($roleLabel) ?> Panel</small>
             </span>
         </a>
-    </div>
-    <div class="dropdown">
-        <button class="btn btn-sm btn-outline-light dropdown-toggle" data-bs-toggle="dropdown" aria-expanded="false">
-            <i class="bi bi-person-circle"></i>
-            <span class="d-none d-sm-inline"><?= e(currentUserName()) ?></span>
-        </button>
-        <ul class="dropdown-menu dropdown-menu-end">
-            <li><h6 class="dropdown-header"><?= e(currentUser()['email'] ?? '') ?></h6></li>
-            <li><a class="dropdown-item" href="<?= url($role . '/profile.php') ?>"><i class="bi bi-person"></i> My Profile</a></li>
-            <li><a class="dropdown-item" href="<?= url($role . '/change-password.php') ?>"><i class="bi bi-shield-lock"></i> Change Password</a></li>
-            <li><hr class="dropdown-divider"></li>
-            <li><a class="dropdown-item text-danger" href="<?= url('auth/logout.php') ?>"><i class="bi bi-box-arrow-right"></i> Sign Out</a></li>
-        </ul>
-    </div>
-</nav>
-
-<div class="panel-shell">
-    <!-- Sidebar: fixed on large screens, offcanvas on small -->
-    <aside class="acrms-sidebar d-none d-lg-block">
-        <?php include __DIR__ . '/_sidebar-menu.php'; ?>
-    </aside>
-
-    <div class="offcanvas offcanvas-start acrms-sidebar-offcanvas" tabindex="-1" id="sidebarOffcanvas">
-        <div class="offcanvas-header">
-            <h5 class="offcanvas-title"><?= e($roleLabel) ?> Menu</h5>
-            <button type="button" class="btn-close" data-bs-dismiss="offcanvas" aria-label="Close"></button>
-        </div>
-        <div class="offcanvas-body p-0 acrms-sidebar">
+        <div class="sb-scroll">
             <?php include __DIR__ . '/_sidebar-menu.php'; ?>
         </div>
-    </div>
+        <div class="sb-user">
+            <span class="avatar"><?= e($userInitials) ?></span>
+            <div class="min-w-0">
+                <div class="name text-truncate"><?= e(currentUserName()) ?></div>
+                <div class="role"><?= e($roleLabel) ?></div>
+            </div>
+            <a class="ms-auto text-white-50" href="<?= url('auth/logout.php') ?>" title="Sign out" aria-label="Sign out">
+                <i class="bi bi-box-arrow-right"></i>
+            </a>
+        </div>
+    </aside>
+    <div class="sidebar-backdrop" data-sidebar-close></div>
 
-    <main class="panel-main">
-        <div class="container-fluid py-4 px-lg-4">
-            <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
-                <div>
-                    <h1 class="h4 mb-0"><?= e($pageTitle) ?></h1>
-                    <p class="text-secondary small mb-0"><?= e(ORG_NAME) ?>, <?= e(ORG_COUNTRY) ?></p>
+    <div class="app-main">
+        <header class="app-topbar">
+            <button class="btn btn-outline-secondary btn-icon d-lg-none" type="button" data-sidebar-toggle
+                    aria-controls="appSidebar" aria-label="Open menu">
+                <i class="bi bi-list fs-5"></i>
+            </button>
+
+            <div class="crumbs d-none d-md-block">
+                <?= e($roleLabel) ?> <i class="bi bi-chevron-right mx-1 small"></i> <strong><?= e($pageTitle) ?></strong>
+            </div>
+
+            <div class="ms-auto d-flex align-items-center gap-2">
+                <?php if ($role !== 'customer'): ?>
+                    <form class="topbar-search d-none d-md-block" action="<?= url($role . '/search.php') ?>" method="get" role="search">
+                        <i class="bi bi-search"></i>
+                        <input class="form-control form-control-sm" type="search" name="q" placeholder="Search service requests&hellip;"
+                               aria-label="Search service requests">
+                    </form>
+                <?php else: ?>
+                    <a class="btn btn-primary btn-sm d-none d-sm-inline-flex gap-1 align-items-center" href="<?= url('customer/new-request.php') ?>">
+                        <i class="bi bi-plus-lg"></i> New request
+                    </a>
+                <?php endif; ?>
+                <a class="btn btn-outline-secondary btn-icon" href="<?= url($role . '/documents.php') ?>" title="Documents" aria-label="Documents">
+                    <i class="bi bi-folder2-open"></i>
+                </a>
+                <div class="dropdown">
+                    <button class="user-chip dropdown-toggle" data-bs-toggle="dropdown" aria-expanded="false">
+                        <span class="avatar"><?= e($userInitials) ?></span>
+                        <span class="d-none d-sm-inline"><?= e(currentUserName()) ?></span>
+                    </button>
+                    <ul class="dropdown-menu dropdown-menu-end">
+                        <li><h6 class="dropdown-header"><?= e(currentUser()['email'] ?? '') ?></h6></li>
+                        <li><a class="dropdown-item" href="<?= url($role . '/profile.php') ?>"><i class="bi bi-person"></i> My Profile</a></li>
+                        <li><a class="dropdown-item" href="<?= url($role . '/documents.php') ?>"><i class="bi bi-folder2-open"></i> Documents</a></li>
+                        <li><a class="dropdown-item" href="<?= url($role . '/change-password.php') ?>"><i class="bi bi-shield-lock"></i> Change Password</a></li>
+                        <li><a class="dropdown-item" href="<?= url('index.php') ?>"><i class="bi bi-globe2"></i> Public Site</a></li>
+                        <li><hr class="dropdown-divider"></li>
+                        <li><a class="dropdown-item text-danger" href="<?= url('auth/logout.php') ?>"><i class="bi bi-box-arrow-right text-danger"></i> Sign Out</a></li>
+                    </ul>
                 </div>
-                <?php if (!empty($pageActions)) echo $pageActions; ?>
+            </div>
+        </header>
+
+        <main class="app-content">
+            <div class="page-title-row">
+                <div>
+                    <h1><?= e($pageTitle) ?></h1>
+                    <p><?= $pageSubtitle !== '' ? e($pageSubtitle) : e(ORG_NAME) . ', ' . e(ORG_COUNTRY) ?></p>
+                </div>
+                <?php if (!empty($pageActions)) echo '<div class="d-flex flex-wrap gap-2">' . $pageActions . '</div>'; ?>
             </div>
             <?= renderFlash() ?>

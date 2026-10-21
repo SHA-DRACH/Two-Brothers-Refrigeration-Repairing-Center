@@ -1,0 +1,16 @@
+# Files uploaded through the running system (documents, photos, videos).
+# The folders and their access rules are kept; the uploaded content is not.
+/uploads/documents/*
+!/uploads/documents/.htaccess
+/uploads/media/*
+!/uploads/media/.htaccess
+
+# Output of the most recent regression run
+/tests/last-run.json
+
+# Editor and OS files
+.vscode/
+.idea/
+Thumbs.db
+.DS_Store
+node_modules/

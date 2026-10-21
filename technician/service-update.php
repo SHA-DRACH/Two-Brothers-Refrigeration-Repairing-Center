@@ -283,7 +283,7 @@ include dirname(__DIR__) . '/includes/panel-header.php';
             </div>
 
             <?php if ($request['recordid']): ?>
-                <div class="card-footer bg-white small text-secondary">
+                <div class="card-footer small text-secondary">
                     Record first created <?= e(fmtDate($request['completiondate'], true)) ?>
                     &middot; charge on file: <strong><?= e(fmtMoney($request['servicecharge'])) ?></strong>
                 </div>
@@ -291,5 +291,7 @@ include dirname(__DIR__) . '/includes/panel-header.php';
         </div>
     </div>
 </div>
+
+<?php include dirname(__DIR__) . '/includes/_request-documents.php'; ?>
 
 <?php include dirname(__DIR__) . '/includes/panel-footer.php'; ?>

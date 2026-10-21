@@ -30,6 +30,8 @@ if (isPost()) {
     }
 }
 
+$hasHero = true;
+$activeNav = 'contact';
 include __DIR__ . '/includes/public-header.php';
 
 $headerTitle    = $page['pagetitle'] ?: 'Contact Us';
@@ -39,19 +41,20 @@ $headerCrumb    = 'Contact Us';
 include __DIR__ . '/includes/page-header.php';
 ?>
 
-<div class="container py-5">
+<div class="container page-body pb-5">
     <div class="row g-5">
-        <div class="col-lg-5">
+        <div class="col-lg-5" data-aos="fade-right">
+            <div class="card p-4 mb-4">
+            <span class="eyebrow">Get in touch</span>
             <div class="lh-lg">
                 <?php foreach (preg_split('/\R{2,}/', (string) $page['pagedescription']) as $para): ?>
                     <?php if (trim($para) !== ''): ?><p><?= nl2br(e(trim($para))) ?></p><?php endif; ?>
                 <?php endforeach; ?>
             </div>
-            <ul class="list-unstyled mt-4">
-                <li class="mb-2"><i class="bi bi-envelope text-primary me-2"></i><?= e($page['email']) ?></li>
-                <li class="mb-2"><i class="bi bi-telephone text-primary me-2"></i><?= e($page['mobile']) ?></li>
-                <li class="mb-2"><i class="bi bi-geo-alt text-primary me-2"></i><?= e($page['address']) ?></li>
-            </ul>
+            </div>
+            <div class="contact-tile"><span class="icon-tile sm"><i class="bi bi-envelope"></i></span><div><small>E-mail</small><?= e($page['email']) ?></div></div>
+            <div class="contact-tile"><span class="icon-tile sm ice"><i class="bi bi-telephone"></i></span><div><small>Telephone</small><?= e($page['mobile']) ?></div></div>
+            <div class="contact-tile mb-4"><span class="icon-tile sm warm"><i class="bi bi-geo-alt"></i></span><div><small>Location</small><?= e($page['address']) ?></div></div>
             <div class="alert alert-info small">
                 <i class="bi bi-info-circle"></i>
                 To request a repair or maintenance service that can be tracked,
@@ -60,9 +63,9 @@ include __DIR__ . '/includes/page-header.php';
             </div>
         </div>
 
-        <div class="col-lg-7">
+        <div class="col-lg-7" data-aos="fade-left">
             <div class="card">
-                <div class="card-header">Send an enquiry</div>
+                <div class="card-header"><i class="bi bi-chat-dots me-1"></i> Send an enquiry</div>
                 <div class="card-body">
                     <?= renderFlash() ?>
                     <?php if ($errors): ?>
@@ -97,7 +100,7 @@ include __DIR__ . '/includes/page-header.php';
                                           minlength="10" required><?= e($old['message']) ?></textarea>
                             </div>
                             <div class="col-12">
-                                <button class="btn btn-primary" type="submit">
+                                <button class="btn btn-primary btn-lg" type="submit">
                                     <i class="bi bi-send"></i> Send enquiry
                                 </button>
                             </div>
