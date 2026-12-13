@@ -1,16 +1,16 @@
 # CHAPTER FOUR
 
-# SYSTEM DESIGN AND IMPLEMENTATION
+# SYSTEM ANALYSIS AND DESIGN
 
 ## 4.1 Introduction
 
-Chapter Three established what the existing manual system at Two Brothers Refrigeration Repairing Center does, where it fails, and what a replacement must therefore provide. This chapter converts that analysis into a working system. It presents the requirements of the proposed Air Conditioner Repair and Maintenance Management System, its logical and physical design, and the implementation actually produced.
+Chapter Three established what the existing manual system at Two Brothers Refrigeration Repairing Center does, where it fails, and what a replacement must therefore provide. This chapter converts that analysis into a design. It presents the requirements of the proposed Air Conditioner Repair and Maintenance Management System and its logical and physical design; the construction, presentation and testing of the system built from that design are the subject of Chapter Five.
 
-The chapter follows the conventional sequence of the software development life cycle. Section 4.2 states the functional and non-functional requirements, each traceable to a problem identified in Section 3.6. Section 4.3 describes the design at the level of modules. Sections 4.4 to 4.6 present the three standard analysis models — data flow diagrams, the use case model and the entity relationship diagram — each accompanied by an explanation of what it shows. Section 4.7 gives the physical database design table by table. Section 4.8 explains the three-layer architecture and the flow of information through it. Section 4.9 describes the user interfaces, Section 4.10 the security measures, and Section 4.11 the implementation environment and the manner in which the system was built.
+The chapter follows the conventional sequence of the software development life cycle. Section 4.2 states the functional and non-functional requirements, each traceable to a problem identified in Section 3.6. Section 4.3 describes the design at the level of modules. Sections 4.4 to 4.6 present the three standard analysis models — data flow diagrams, the use case model and the entity relationship diagram — each accompanied by an explanation of what it shows. Section 4.7 gives the physical database design table by table. Section 4.8 explains the three-layer architecture and the flow of information through it. Section 4.9 sets out the principles and structure of the user interface, Section 4.10 the security design, and Section 4.11 summarises the chapter.
 
-The development followed an iterative variant of the waterfall model: requirements were derived from the Chapter Three analysis, the design models below were produced, the system was implemented module by module, and each module was tested as it was completed, with defects returned to design where necessary. The testing itself is reported in Chapter Five.
+The development followed an iterative variant of the waterfall model: requirements were derived from the Chapter Three analysis, the design models below were produced, the system was implemented module by module, and each module was tested as it was completed, with defects returned to design where necessary.
 
-Throughout the chapter, the description refers to the system as actually implemented. No feature is described that has not been built, and the exclusions stated in Section 1.6.2 — no payment processing, no native mobile application, no notifications, no inventory control, no preventive maintenance scheduling — hold without qualification. In addition to the core service-management functions, the implemented system includes a document module, through which all three roles upload and share the files belonging to a job, a set of website-content functions through which the administrator manages the home page's images, its one-minute welcome video, a showcase of past contracts and the site's identity and appearance, and a profile picture for every user.
+Throughout the chapter, the design is described as it was actually realised. No feature is described that has not been built, and the exclusions stated in Section 1.6.2 — no payment processing, no native mobile application, no notifications, no inventory control, no preventive maintenance scheduling — hold without qualification. In addition to the core service-management functions, the design includes a document module, through which all three roles upload and share the files belonging to a job, a set of website-content functions through which the administrator manages the home page's images, its one-minute welcome video, a showcase of past contracts and the site's identity and appearance, and a profile picture for every user.
 
 ---
 
@@ -113,7 +113,7 @@ Functional requirements state what the system must do. They are presented by mod
 | FR-C18 | The system shall show the customer their own documents, documents shared with them by the centre, and the non-staff-only documents attached to their requests, and shall refuse access to any other document. | P10, P12 |
 | FR-C19 | The system shall allow the customer to upload, change and remove a profile picture. | — |
 
-**Public (unauthenticated) requirements**
+**Table 4.4: Public (Unauthenticated) Functional Requirements**
 
 | ID | Requirement | Addresses |
 |---|---|---|
@@ -130,7 +130,7 @@ Functional requirements state what the system must do. They are presented by mod
 
 ### 4.2.2 Non-Functional Requirements
 
-**Table 4.4: Non-Functional Requirements**
+**Table 4.5: Non-Functional Requirements**
 
 | ID | Category | Requirement |
 |---|---|---|
@@ -166,7 +166,7 @@ Functional requirements state what the system must do. They are presented by mod
 
 The system is a three-role web application over a single shared database. Its central abstraction is the **service request**, which is created by a customer, allocated by an administrator, executed and recorded by a technician, and observed throughout by all three. Every other entity in the system exists to support that object: brands and service types classify it, assignments allocate it, service records document its outcome, and users act upon it in their respective roles.
 
-The request passes through five states. The permitted transitions are shown in Figure 4.9 and are enforced in the application layer: a request cannot be marked completed until a repair record exists (FR-A15), and cannot be set to Assigned or In Progress before a technician has been allocated (FR-A16).
+The request passes through five states. The permitted transitions are shown in Figure 4.2 and are enforced in the application layer: a request cannot be marked completed until a repair record exists (FR-A15), and cannot be set to Assigned or In Progress before a technician has been allocated (FR-A16).
 
 **Figure 4.1: System Overview of the Proposed System**
 
@@ -209,7 +209,7 @@ The request passes through five states. The permitted transitions are shown in F
                          └───────────────────────────────────┘
 ```
 
-**Figure 4.9: Service Request Life Cycle (State Transition)**
+**Figure 4.2: Service Request Life Cycle (State Transition)**
 
 ```
                     customer submits request
@@ -239,7 +239,7 @@ The request passes through five states. The permitted transitions are shown in F
 
 ### 4.3.2 Administrator Module
 
-The administrator module is the control centre of the system. It comprises fourteen screens.
+The administrator module is the control centre of the system. It comprises twenty screens, the principal ones of which are described below.
 
 The **dashboard** presents eight counters — technicians, registered customers, total requests, and requests that are new, assigned, in progress, completed and cancelled — each linking to the corresponding filtered list. Below them it shows total charges recorded against completed services, the eight most recent requests, and a technician workload panel listing each technician with open and completed job counts. A prominent banner appears whenever requests are awaiting assignment. The counters refresh automatically by AJAX without the page being reloaded.
 
@@ -307,7 +307,7 @@ Section 3.5 found that the paper system kept no copy of anything a customer brou
 
 A data flow diagram models a system as processes that transform data, data stores that hold it, external entities that supply and receive it, and flows that connect them. Three levels are presented: a context diagram establishing the system boundary, a level-one diagram decomposing the system into its major processes, and two level-two diagrams expanding the processes whose internal logic most requires explanation.
 
-**Table 4.5: Data Stores Used in the Data Flow Diagrams**
+**Table 4.6: Data Stores Used in the Data Flow Diagrams**
 
 | Store | Name | Contents |
 |---|---|---|
@@ -325,7 +325,7 @@ A data flow diagram models a system as processes that transform data, data store
 
 The context diagram treats the whole system as a single process and shows only what crosses its boundary. Its purpose is to establish the scope: who interacts with the system and what passes between them.
 
-**Figure 4.2: Context-Level Data Flow Diagram**
+**Figure 4.3: Context-Level Data Flow Diagram**
 
 ```
                           registration details,
@@ -373,9 +373,9 @@ The context diagram treats the whole system as a single process and shows only w
 
 ### 4.4.2 Level-One Data Flow Diagram
 
-The level-one diagram decomposes the single process of Figure 4.2 into the seven major processes of the system and shows the data stores they read and write.
+The level-one diagram decomposes the single process of Figure 4.3 into the seven major processes of the system and shows the data stores they read and write.
 
-**Figure 4.3: Level-One Data Flow Diagram**
+**Figure 4.4: Level-One Data Flow Diagram**
 
 ```
  ┌──────────┐  credentials / registration
@@ -447,7 +447,7 @@ The level-one diagram decomposes the single process of Figure 4.2 into the seven
 
 Two processes warrant further decomposition: request processing, because it carries the guard conditions that enforce the life cycle, and report generation, because it is the process that most directly answers the management information problem.
 
-**Figure 4.4: Level-Two Data Flow Diagram for Service Request Processing (Processes 2.0, 4.0 and 5.0 expanded)**
+**Figure 4.5: Level-Two Data Flow Diagram for Service Request Processing (Processes 2.0, 4.0 and 5.0 expanded)**
 
 ```
   CUSTOMER
@@ -540,7 +540,7 @@ Two processes warrant further decomposition: request processing, because it carr
 
 **Explanation.** The diagram makes explicit three properties that the manual system could not provide. First, **validation precedes storage** at every point: an incomplete request, an assignment to a disabled technician, or a repair record without a numeric charge is refused rather than stored, which is the structural answer to problem 1 of Section 3.6. Second, **multi-table changes are transactional**: assignment writes to three stores and completion to three, and in each case either all writes succeed or none does, so the data can never record an assignment without a corresponding status change. Third, **authorisation is checked before display, not merely before action**: process 5.1 refuses to show a technician a job belonging to a colleague, and logs the attempt.
 
-**Figure 4.5: Level-Two Data Flow Diagram for Report Generation (Process 7.0 expanded)**
+**Figure 4.6: Level-Two Data Flow Diagram for Report Generation (Process 7.0 expanded)**
 
 ```
   ADMINISTRATOR
@@ -601,7 +601,7 @@ Two processes warrant further decomposition: request processing, because it carr
 
 The use case model shows what each actor can do with the system. Three actors are authenticated — Administrator, Technician and Customer — and one, the Public Visitor, is not.
 
-**Figure 4.6: Use Case Diagram of the Proposed System**
+**Figure 4.7: Use Case Diagram of the Proposed System**
 
 ```
                     AIR CONDITIONER REPAIR AND MAINTENANCE MANAGEMENT SYSTEM
@@ -652,7 +652,7 @@ The use case model shows what each actor can do with the system. Three actors ar
                                                [only when the request is not completed]
 ```
 
-**Table 4.6: Use Case Descriptions**
+**Table 4.7: Use Case Descriptions**
 
 | Use case | Actor | Precondition | Main flow | Postcondition |
 |---|---|---|---|---|
@@ -682,7 +682,7 @@ The use case model shows what each actor can do with the system. Three actors ar
 
 The entity relationship diagram models the data the system stores and the associations between the entities. Seventeen entities are implemented. The ten that participate in foreign-key relationships are shown below; `tblpages`, `tblenquiry`, `tblactivitylog`, `tblpartners`, `tblmedia`, `tblsettings` and — logically rather than by foreign key — the uploader and sharing columns of `tbldocuments` stand independently.
 
-**Figure 4.7: Entity Relationship Diagram**
+**Figure 4.8: Entity Relationship Diagram**
 
 ```
   ┌────────────────────────┐                      ┌────────────────────────┐
@@ -752,7 +752,7 @@ The entity relationship diagram models the data the system stores and the associ
 
 **Relationships and cardinality**
 
-**Table 4.7: Entities, Keys and Relationships**
+**Table 4.8: Entities, Keys and Relationships**
 
 | Relationship | Cardinality | Description | Referential action |
 |---|---|---|---|
@@ -781,7 +781,7 @@ The one deliberate departure is `tblrequest.contactperson`, `contactnumber`, `se
 
 The physical database is named `acrms` and comprises seventeen InnoDB tables using the `utf8mb4` character set. InnoDB was chosen because it is the only widely available MySQL engine that enforces foreign key constraints, and referential integrity is central to the design.
 
-**Table 4.8: `tbladmin` — system administrators**
+**Table 4.9: `tbladmin` — system administrators**
 
 | Field | Data type | Key | Description |
 |---|---|---|---|
@@ -796,7 +796,7 @@ The physical database is named `acrms` and comprises seventeen InnoDB tables usi
 | creationdate | TIMESTAMP DEFAULT CURRENT_TIMESTAMP | | When the account was created |
 | updationdate | TIMESTAMP ON UPDATE CURRENT_TIMESTAMP | | When the record was last changed |
 
-**Table 4.9: `tbltechnician` — repair technicians**
+**Table 4.10: `tbltechnician` — repair technicians**
 
 | Field | Data type | Key | Description |
 |---|---|---|---|
@@ -813,7 +813,7 @@ The physical database is named `acrms` and comprises seventeen InnoDB tables usi
 | regdate | TIMESTAMP DEFAULT CURRENT_TIMESTAMP | | When the account was created |
 | updationdate | TIMESTAMP ON UPDATE CURRENT_TIMESTAMP | | When the record was last changed |
 
-**Table 4.10: `tblusers` — registered customers**
+**Table 4.11: `tblusers` — registered customers**
 
 | Field | Data type | Key | Description |
 |---|---|---|---|
@@ -830,7 +830,7 @@ The physical database is named `acrms` and comprises seventeen InnoDB tables usi
 | regdate | TIMESTAMP DEFAULT CURRENT_TIMESTAMP | | When the account was created |
 | updationdate | TIMESTAMP ON UPDATE CURRENT_TIMESTAMP | | When the record was last changed |
 
-**Table 4.11: `tblbrands` — air conditioner brands**
+**Table 4.12: `tblbrands` — air conditioner brands**
 
 | Field | Data type | Key | Description |
 |---|---|---|---|
@@ -840,7 +840,7 @@ The physical database is named `acrms` and comprises seventeen InnoDB tables usi
 | creationdate | TIMESTAMP DEFAULT CURRENT_TIMESTAMP | | When the brand was added |
 | updationdate | TIMESTAMP ON UPDATE CURRENT_TIMESTAMP | | When the record was last changed |
 
-**Table 4.12: `tblservicetype` — categories of service offered**
+**Table 4.13: `tblservicetype` — categories of service offered**
 
 | Field | Data type | Key | Description |
 |---|---|---|---|
@@ -849,7 +849,7 @@ The physical database is named `acrms` and comprises seventeen InnoDB tables usi
 | description | VARCHAR(255) | | What the service comprises |
 | creationdate | TIMESTAMP DEFAULT CURRENT_TIMESTAMP | | When the service type was added |
 
-**Table 4.13: `tblrequest` — customer service requests**
+**Table 4.14: `tblrequest` — customer service requests**
 
 | Field | Data type | Key | Description |
 |---|---|---|---|
@@ -871,7 +871,7 @@ The physical database is named `acrms` and comprises seventeen InnoDB tables usi
 | requestdate | TIMESTAMP DEFAULT CURRENT_TIMESTAMP | | When the request was submitted |
 | updationdate | TIMESTAMP ON UPDATE CURRENT_TIMESTAMP | | When the record was last changed |
 
-**Table 4.14: `tblassignment` — allocation of a request to a technician**
+**Table 4.15: `tblassignment` — allocation of a request to a technician**
 
 | Field | Data type | Key | Description |
 |---|---|---|---|
@@ -882,7 +882,7 @@ The physical database is named `acrms` and comprises seventeen InnoDB tables usi
 | assignremark | VARCHAR(255) | | Written instruction to the technician |
 | assigndate | TIMESTAMP DEFAULT CURRENT_TIMESTAMP | | When the allocation was made |
 
-**Table 4.15: `tblservicerecord` — record of the repair actually performed**
+**Table 4.16: `tblservicerecord` — record of the repair actually performed**
 
 | Field | Data type | Key | Description |
 |---|---|---|---|
@@ -897,7 +897,7 @@ The physical database is named `acrms` and comprises seventeen InnoDB tables usi
 
 `DECIMAL(10,2)` is used for the charge rather than a floating-point type, because binary floating point cannot represent decimal currency amounts exactly and would accumulate error when charges are summed in reports.
 
-**Table 4.16: `tblpages` — editable page content**
+**Table 4.17: `tblpages` — editable page content**
 
 | Field | Data type | Key | Description |
 |---|---|---|---|
@@ -910,7 +910,7 @@ The physical database is named `acrms` and comprises seventeen InnoDB tables usi
 | address | VARCHAR(255) | | Address shown on the page |
 | updationdate | TIMESTAMP ON UPDATE CURRENT_TIMESTAMP | | When the content was last edited |
 
-**Table 4.17: `tblenquiry` — messages from the Contact Us form**
+**Table 4.18: `tblenquiry` — messages from the Contact Us form**
 
 | Field | Data type | Key | Description |
 |---|---|---|---|
@@ -922,7 +922,7 @@ The physical database is named `acrms` and comprises seventeen InnoDB tables usi
 | isread | TINYINT(1) NOT NULL DEFAULT 0 | | 0 = unread, 1 = read |
 | postingdate | TIMESTAMP DEFAULT CURRENT_TIMESTAMP | | When the enquiry was submitted |
 
-**`tblpartners` — partner and supplier stores displayed on the public site**
+**Table 4.19: `tblpartners` — partner and supplier stores displayed on the public site**
 
 | Field | Data type | Key | Description |
 |---|---|---|---|
@@ -946,7 +946,7 @@ confirmation* on the public page, and refuses to let a placeholder entry — one
 bracketed instruction — be marked confirmed at all. This applies to the partner directory the same
 discipline that Section 3.2 applies to the organisation's own history.
 
-**`tblactivitylog` — audit trail**
+**Table 4.20: `tblactivitylog` — audit trail**
 
 | Field | Data type | Key | Description |
 |---|---|---|---|
@@ -958,7 +958,7 @@ discipline that Section 3.2 applies to the organisation's own history.
 | ipaddress | VARCHAR(45) | | Network address of the request (IPv4 or IPv6) |
 | logdate | TIMESTAMP DEFAULT CURRENT_TIMESTAMP | | When the event occurred |
 
-**Table 4.17c: `tbldocuments` — uploaded documents**
+**Table 4.21: `tbldocuments` — uploaded documents**
 
 | Field | Data type | Key | Description |
 |---|---|---|---|
@@ -978,7 +978,7 @@ discipline that Section 3.2 applies to the organisation's own history.
 | internal | TINYINT(1) NOT NULL DEFAULT 0 | | 1 = staff only, never shown to the customer |
 | uploaddate | TIMESTAMP DEFAULT CURRENT_TIMESTAMP | | When the file was uploaded |
 
-**Table 4.17d: `tblmedia` — home page images and welcome video**
+**Table 4.22: `tblmedia` — home page images and welcome video**
 
 | Field | Data type | Key | Description |
 |---|---|---|---|
@@ -995,7 +995,7 @@ discipline that Section 3.2 applies to the organisation's own history.
 | uploadedby | INT(11) | | Administrator who uploaded it |
 | uploaddate | TIMESTAMP DEFAULT CURRENT_TIMESTAMP | | When it was uploaded |
 
-**Table 4.17e: `tblcontracts` — past contracts showcase**
+**Table 4.23: `tblcontracts` — past contracts showcase**
 
 | Field | Data type | Key | Description |
 |---|---|---|---|
@@ -1010,7 +1010,7 @@ discipline that Section 3.2 applies to the organisation's own history.
 | status | TINYINT(1) NOT NULL DEFAULT 1 | IX | 1 = shown on the website, 0 = hidden |
 | creationdate | TIMESTAMP DEFAULT CURRENT_TIMESTAMP | | When the entry was created |
 
-**Table 4.17f: `tblcontractimages` — photographs of a past contract**
+**Table 4.24: `tblcontractimages` — photographs of a past contract**
 
 | Field | Data type | Key | Description |
 |---|---|---|---|
@@ -1022,7 +1022,7 @@ discipline that Section 3.2 applies to the organisation's own history.
 | sortorder | INT(11) NOT NULL DEFAULT 0 | | Order; the first photograph is the cover |
 | uploaddate | TIMESTAMP DEFAULT CURRENT_TIMESTAMP | | When it was uploaded |
 
-**Table 4.17g: `tblsettings` — site identity and appearance**
+**Table 4.25: `tblsettings` — site identity and appearance**
 
 | Field | Data type | Key | Description |
 |---|---|---|---|
@@ -1034,7 +1034,7 @@ A key–value table was chosen for the settings because they are few, are read t
 
 Files themselves are kept on disk rather than in the database: private documents in `uploads/documents`, which the web server is configured to refuse outright, public images, video, the logo and the browser icon in `uploads/media`, and profile pictures in `uploads/avatars`; script execution is disabled in both public folders. The tables hold only the metadata and the random stored name. This keeps the database small enough to back up easily and lets the web server stream large video files efficiently.
 
-**Table 4.18: Service Request Status Codes**
+**Table 4.26: Service Request Status Codes**
 
 | Code | Label | Set by | Meaning |
 |---|---|---|---|
@@ -1052,7 +1052,7 @@ Files themselves are kept on disk rather than in the database: private documents
 
 The system implements the classical **three-layer architecture**, in which presentation, application logic and data storage are separated so that each may be changed with minimal effect on the others.
 
-**Figure 4.8: Three-Layer System Architecture**
+**Figure 4.9: Three-Layer System Architecture**
 
 ```
  ╔══════════════════════════════════════════════════════════════════════════════╗
@@ -1131,115 +1131,36 @@ The AJAX flows are shorter but follow the same discipline. The live search sends
 
 ## 4.9 User Interface Design
 
+This section states the design decisions that govern every screen. The screens themselves, as implemented, are presented with screenshots in Section 5.3.
+
+### 4.9.1 Design Principles
+
 The interface follows three principles derived from Section 4.2.2 and from the Technology Acceptance Model (Davis, 1989): consistency, so that a control learned in one screen behaves identically in another; economy, so that each screen presents what is needed for one task and no more; and explicitness, so that state and consequence are stated in words rather than implied.
 
-**Login page.** A single page serves all three roles, with a pill selector for Customer, Technician and Administrator. The form takes an identifier and a password, with a reveal control on the password field. Failure produces one message — that the e-mail address or password is incorrect — regardless of whether the account exists, so the form cannot be used to discover accounts. Links to password recovery and to registration sit below.
-
-**Figure 4.10: Sign-in page with the role switch**
-
-![Figure](figures/ui-login.png)
-
-**Registration page.** Open to customers only. It captures name, e-mail, telephone, city, address, password, password confirmation and the security answer, in a two-column layout. The e-mail field checks availability by AJAX as it is typed and reports the result inline; the confirmation field reports whether the passwords match as they are typed. Field requirements are stated beneath the fields rather than only in error messages.
+### 4.9.2 Screen Structure
 
 **Panel layout.** All three panels share one shell: a dark sidebar fixed to the left edge of the screen, grouped into labelled sections (for the administrator: Overview, Service desk, Documents & media, People, Catalogue & website, Account), and a sticky top bar carrying the page trail, a search box, a shortcut to the user's documents and the account menu. The sidebar does not scroll with the page — on a long screen such as a report, the navigation remains in view — and a menu longer than the screen scrolls within the sidebar itself. Badges beside menu entries show what is waiting: requests awaiting assignment and unread enquiries for the administrator, new jobs for the technician. On screens narrower than 992 pixels the sidebar slides in over the page from a menu button and is dismissed by tapping outside it or pressing Escape.
 
-**Figure 4.11: Administrator panel on a phone, with the fixed sidebar opened over the page**
+The screens available to each user follow directly from the use case model of Section 4.5 and are listed below.
 
-![Figure](figures/ui-panel-mobile.png)
+**Table 4.27: Screens Provided to Each Type of User**
 
-**Administrator dashboard.** A greeting banner opens the screen, stating how many requests are waiting for a technician and offering *Assign now*, *Upload document* and *Reports* actions. Below it, eight statistic cards — each showing an icon, a figure and a label and linking to the corresponding filtered list — and a status-mix bar showing the share of requests in each state. A wide panel lists recent requests; a side column carries total recorded charges, the latest documents with an upload button, the technician workload list, and the state of the home page media. The counters refresh by AJAX every thirty seconds.
+| User | Screens |
+|---|---|
+| Public visitor | Home, About Us, Past Contracts, Track Request, Contact Us; sign-in, registration and password recovery |
+| Customer | Dashboard, New Service Request, My Requests, Request Detail, My Documents, My Profile, Change Password |
+| Technician | Dashboard, Assigned Services, Service Update, Completed Services, Job Documents, Reports, Search, My Profile, Change Password |
+| Administrator | Dashboard, Search, Service Requests, Request Detail, Completed Services, Reports, Documents, Home Page Media, Past Contracts, Technicians, Registered Users, Customer Record, AC Brands, Service Types, Manage Pages, Partner Stores, Site Settings, Enquiries, My Profile, Change Password |
 
-**Figure 4.12: Administrator dashboard**
+### 4.9.3 Input and Output Design
 
-![Figure](figures/ui-admin-dashboard.png)
+**Input.** Long forms are divided into short labelled groups, and fields whose values are already known are pre-filled. Reference values such as brand and service type are chosen from lists maintained by the administrator rather than typed, which keeps the stored data consistent. Requirements are stated beneath the field, and every rule checked in the browser is checked again on the server.
 
-**Technician dashboard.** A greeting banner states how many jobs are open and offers *Upload report* and *My jobs* actions. Four statistic cards follow, then a list of jobs requiring attention ordered by preferred date, each entry carrying the customer, contact number, location and the administrator's instruction, with a single button to open the job. A side column shows the technician's total recorded charges, recent job documents and quick links. The design assumes the technician is checking the day's work on a handset.
+**Output.** Lists carry a filter bar above the table and a print control. Each report places derived figures above the detail from which they are computed, and ends with a line stating who generated it and when. A print stylesheet removes the navigation, sidebar and buttons, so that a printed page is a clean document suitable for filing.
 
-**Figure 4.13: Technician dashboard**
-
-![Figure](figures/ui-tech-dashboard.png)
-
-**Customer dashboard.** A welcome banner with the two actions customers most often need — *New service request* and *Upload a document* — six statistic cards, the total charged, the five most recent requests with status and assigned technician, the customer's documents, and a legend explaining what each status means — included because the status vocabulary is the system's principal communication with the customer and cannot be assumed to be self-evident.
-
-**Figure 4.14: Customer dashboard**
-
-![Figure](figures/ui-customer-dashboard.png)
-
-**Document screens.** The Documents screen of each role places the upload panel beside the document list. The upload panel is built around a drop zone: a file may be dragged onto it or chosen by clicking, after which the zone shows the file's name and size and proposes a title from the file name. Each document in the list carries an icon coloured by type (PDF, image, Word, spreadsheet), its category, the request it belongs to as a link, its size, its uploader and date, a *Staff only* marker where applicable, and *Open*, *Download* and *Delete* buttons — *Open* for images and PDFs, which display in the browser, and *Delete* only where the user is entitled to delete. The same list and drop zone appear in the *Documents for this request* panel on every request screen.
-
-**Figure 4.15: Customer’s My Documents screen with the upload drop zone**
-
-![Figure](figures/ui-customer-documents.png)
-
-**Figure 4.16: Documents panel on a service request, showing a staff-only file**
-
-![Figure](figures/ui-request-documents.png)
-
-**Figure 4.17: Administrator’s Documents screen**
-
-![Figure](figures/ui-admin-documents.png)
-
-**Figure 4.18: Home Page Media screen, Welcome video tab**
-
-![Figure](figures/ui-admin-media.png)
-
-**Figure 4.19: Past Contracts management screen**
-
-![Figure](figures/ui-admin-contracts.png)
-
-**Service request form.** Grouped into four labelled sections — equipment, service location and contact, the problem, and preferred appointment — so that a long form reads as four short ones. Fields are pre-filled from the customer's profile. The preferred date control will not accept a date before today. A side column shows the customer's details on file and the catalogue of services offered. An explicit note states that the preferred date is a request and not a confirmed appointment, which manages expectation at the point where it is formed.
-
-**Figure 4.20: Service request form**
-
-![Figure](figures/ui-new-request.png)
-
-**Service request management.** The administrator's list carries a filter bar for status, date range and keyword, and a table with the service number, customer, service and brand, location, technician, status badge, charge and date. The detail screen places the request and repair record on the left and the customer record, assignment panel and status panel on the right. The technician selector shows each technician's open and completed counts inline in the option text, so the workload information is present at the moment of decision rather than a screen away.
-
-**Figure 4.21: Service request detail with assignment and status panels**
-
-![Figure](figures/ui-admin-request.png)
-
-**Technician service update.** Job detail on the left; the repair record form on the right. A *Start work* prompt appears while the job is unstarted. The form offers two distinct submit actions — *Save progress* and *Complete this service* — with a sentence beneath explaining the difference, because the distinction between saving and closing is exactly the kind of consequence that is easy to misjudge. Completing prompts for confirmation, and once complete the form renders read-only with an explanatory banner.
-
-**Reports.** A control bar selects the report and the date range; a summary panel of derived figures sits above a detail table; a footer records who generated the report and when. A print control is provided on every report, and the print stylesheet suppresses navigation, sidebar and buttons so that the printed output is a clean document suitable for filing or saving as PDF.
-
-**Profile management.** One shared screen serves all three roles, rendering the fields appropriate to each, with a *Profile picture* card above the account summary. Choosing a file shows it immediately in the circular preview before it is uploaded. Alongside it sit the account summary and a note explaining that passwords are stored only as hashes and cannot be read by anyone, including the administrator — stated because users reasonably want to know what becomes of the credential they supply.
-
-**Figure 4.22: Customer’s My Profile screen with a profile picture**
-
-![Figure](figures/ui-profile.png)
-
-**Site Settings.** The settings screen places the logo and browser-icon cards, each with its current image on a chequered background and upload, replace and remove controls, beside a single form grouped into *Identity* (name, tagline and a colour picker with a reset to the original blue), *Home page* (headline, highlighted words and introduction) and *Footer and social media*. A preview shows how the brand will look in the navigation bar, and links at the foot of the form point to the screens where contact details and home-page images are edited, so the administrator is not left wondering where other content lives.
-
-**Figure 4.23: Site Settings screen**
-
-![Figure](figures/ui-admin-settings.png)
-
-**Public home page.** The public site carries the organisation's presentation to customers who have not yet registered, and its design was treated accordingly. A full-screen hero section opens the page: the background is a slideshow of the images uploaded by the administrator, cross-fading every six and a half seconds with indicator bars for manual control, beneath a dark gradient that keeps the headline legible over any photograph. Over it sit the headline, the primary calls to action — *Book a Service* and *Watch Welcome Video* — and a card with an inline request-tracking form and live figures for services, brands and technicians, so that a returning customer with a service number need go no further. The navigation bar is transparent over the hero and turns solid as the page scrolls.
-
-**Figure 4.24: Home page hero with the image slideshow and tracking card**
-
-![Figure](figures/ui-home-hero.png)
-
-Below the hero, a strip of live figures — jobs completed, active technicians, brands serviced and round-the-clock booking — counts up as it scrolls into view. The **welcome video** section follows: a sixty-second video introducing the centre, its services, the four-step request process and online tracking, presented in a frame with a cover image, a play button and its duration, playing only when the visitor chooses to play it so that no data is consumed unasked. The remaining sections present the services offered, the four-step workflow, the system's capabilities, a **photo gallery** whose images open enlarged in a viewer, the **past contracts** showcase, a scrolling band of the brands serviced, the partner store directory and a closing call to action. Inner public pages — About Us, Contact Us, Past Contracts and request tracking — carry a shorter banner with a breadcrumb, so that the site reads as one design; the tracking page shows a request's progress as a four-step indicator above its timeline.
-
-**Figure 4.25: Welcome video section of the home page**
-
-![Figure](figures/ui-home-video.png)
-
-**Figure 4.26: Public request tracking page showing the four-step progress indicator**
-
-![Figure](figures/ui-track.png)
+### 4.9.4 Responsiveness, Animation and Conventions
 
 **Animation and responsiveness.** Sections, cards and headings are revealed as they scroll into view using the AOS (Animate On Scroll) library — fading up, sliding in from the side or zooming slightly, with short staggered delays across rows of cards. The effect is applied once per element and kept brief (0.7 seconds) so that it guides the eye without delaying reading. It is disabled automatically when the user's device requests reduced motion, and the page is styled so that all content remains visible if scripting is unavailable. Every layout is built on the Bootstrap grid and was checked from a 375-pixel phone width upward; horizontal overflow is clipped so that sideways scrolling never appears on a phone.
-
-**Figure 4.27: Home page at phone width (390 pixels)**
-
-![Figure](figures/ui-home-mobile.png)
-
-**Sign-in and registration.** The authentication screens use a split layout: a branded panel with a background image and a statement of how the user's data is protected on the left, and the form on the right. The role selector on the sign-in page is a three-way switch — Customer, Technician, Admin — and the fields carry icons. On a phone the branded panel is omitted and the form fills the screen.
-
-The built-in artwork is original scalable vector graphics created for this project and served from the application's own `assets/img` folder, and the built-in welcome video and its cover image were produced for the project as an animated presentation of the centre's services. These defaults are used only until the administrator uploads real photographs and a recorded video through Home Page Media, so the site is complete on the day of installation yet can carry the organisation's own pictures without any change to the code. The typeface, Plus Jakarta Sans, and every library are served from the application itself, so the site renders identically without internet access. Decorative images carry empty alternative text and `aria-hidden`, while gallery and contract photographs carry their captions as alternative text.
 
 **Cross-cutting conventions.** Mandatory fields are marked with a red asterisk. Status is always shown as a coloured badge carrying the status word, never colour alone. Destructive actions require confirmation. Every list has an explicit empty state that says what to do next rather than showing a blank table. Confirmation and error messages appear as dismissible banners at the top of the content area and clear themselves after a few seconds. Status is shown as a tinted pill with a coloured dot and the status word. The sidebar is fixed in place on every screen size — beside the content on large screens, sliding over it below 992 pixels — and tables scroll within their own container so the page never scrolls sideways.
 
@@ -1269,44 +1190,10 @@ Security was treated as a design property rather than an addition. The measures 
 
 **Access control and data protection.** Beyond role separation: the public tracking page returns progress information only and never the customer's name, e-mail address or telephone number; error messages on sign-in do not distinguish an unknown account from a wrong password; deletion of records carrying history is refused in favour of disabling; and the activity log records sign-ins, failed sign-ins, assignments, status changes, profile updates and password events with actor, action, detail, IP address and timestamp — the audit trail that paper records cannot provide.
 
-**Deployment note.** `APP_DEBUG` in `config/config.php` controls error display and the demonstration credentials shown on the sign-in page. It must be set to `false` before any deployment beyond the development machine, and `install.php` must be deleted once installation is complete, since it is capable of rebuilding the database. Both requirements are stated in the installer itself and in the recommendations of Section 5.7.
+**Deployment note.** `APP_DEBUG` in `config/config.php` controls error display and the demonstration credentials shown on the sign-in page. It must be set to `false` before any deployment beyond the development machine, and `install.php` must be deleted once installation is complete, since it is capable of rebuilding the database. Both requirements are stated in the installer itself and in the recommendations of Section 6.6.
 
 ---
 
-## 4.11 System Implementation
+## 4.11 Chapter Summary
 
-**Table 4.19: Development and Deployment Environment**
-
-| Component | Technology | Version | Role |
-|---|---|---|---|
-| Operating system | Microsoft Windows | 11 | Development platform |
-| Web server | Apache HTTP Server | bundled with XAMPP | Serves the application over HTTP |
-| Server language | PHP | 8.2 | Application layer |
-| Database | MySQL / MariaDB | bundled with XAMPP | Data layer |
-| Database access | PDO with MySQL driver | — | Prepared statements and transactions |
-| Development stack | XAMPP | — | Integrated Apache, MySQL and PHP |
-| Markup | HTML | 5 | Document structure |
-| Styling | CSS | 3 | Presentation |
-| UI framework | Bootstrap (self-hosted) | 5.3.3 | Responsive grid and components |
-| Iconography | Bootstrap Icons (self-hosted) | 1.11.3 | Interface icons |
-| Client scripting | JavaScript, jQuery (self-hosted) | 3.7.1 | Interaction and DOM manipulation |
-| Asynchronous requests | AJAX | — | Live search, availability check, counters |
-| Scroll animation | AOS (self-hosted) | 2.3.4 | Animate-on-scroll reveal of content |
-| Typeface | Plus Jakarta Sans (self-hosted) | variable | Interface typography |
-| File inspection | PHP `finfo` extension | bundled | Detection of uploaded files' real content type |
-| Test automation | Node.js (built-in `fetch`) | 20+ | End-to-end regression suite (`tests/regression-test.mjs`) |
-| Database administration | phpMyAdmin | bundled with XAMPP | Schema inspection and import |
-| Code editor | Visual Studio Code | — | Development |
-| Browsers | Chrome, Firefox, Edge, Opera | current | Compatibility testing |
-
-**Why this stack.** PHP and MySQL were selected for reasons that follow directly from the case organisation's circumstances rather than from technical preference. Both are free and open source, so the organisation incurs no licensing cost — decisive for an enterprise of this size, and the principal weakness identified in the commercial alternatives reviewed in Section 2.5. Both run on the XAMPP stack, which installs as a single package and requires no server administration expertise. Both are the most widely known web technologies in the region, so local support is obtainable and a future developer can maintain the system. And PHP 8 provides, in its standard library, the specific security primitives the design requires — `password_hash()`, `password_verify()`, `hash_equals()`, `filter_var()` and PDO prepared statements — so that no third-party dependency is needed for any security control.
-
-**Code organisation.** The application comprises seventy PHP files organised by responsibility. `config/` holds configuration and the database layer. `includes/` holds the shared helper library, the public and panel layouts, the role-driven sidebar, and the two screens shared by all three roles — profile and password change — which are parameterised by role and table so that one implementation serves three modules. `auth/`, `admin/`, `technician/` and `customer/` hold the role modules. `ajax/` holds the three asynchronous endpoints. `documents/` holds the permission-checked download script, `includes/uploads.php` the file validation, storage and access rules shared by the document, media, contract and profile-picture screens, and `includes/site.php` the site settings used by every layout. `uploads/` holds the stored files. `assets/` holds the stylesheet, the script, the self-hosted libraries, the built-in artwork and the default welcome video. `tests/` holds the regression suite. `database/` holds the schema and seed data, and `install.php` at the root creates the database in one step.
-
-Three conventions keep the codebase consistent. Every page includes `includes/functions.php`, which transitively loads configuration and the database layer, so no page manages its own bootstrapping. Every database access goes through one of five helpers — `q()`, `fetchOne()`, `fetchAll()`, `fetchValue()` and `countRows()` — each of which takes bound parameters, which is what makes the guarantee in Section 4.10 verifiable by inspection. And every page sets `$pageTitle` and `$activeMenu` before including the layout, so navigation state is handled in one place.
-
-**Implementation sequence.** The system was built in the order in which its parts depend on one another. The database schema was created first, since every module reads from it. The configuration, database layer and helper library followed, establishing the security primitives before any page could be written in a way that bypassed them. The layouts were built next, then the authentication module, since every subsequent module depends on the session it establishes. The three role modules were then implemented in the order in which data flows through them — customer request submission, administrator assignment, technician recording — so that each could be tested against real data produced by the preceding one. The AJAX endpoints and the installer were completed last.
-
-**Verification during implementation.** Every file was checked for syntax errors as it was written. On completion, the whole application was exercised end to end through its HTTP interface by an automated regression suite, kept with the project as `tests/regression-test.mjs` so that it can be re-run after any change. The suite registers a customer, signs in, submits a service request, assigns it as administrator, records and completes it as technician, and verifies that the customer can then see the repair record and charge. It confirms that unauthenticated visitors are redirected, that each role is refused the others' pages, that a forged CSRF token is rejected, that a request cannot be completed before a repair record exists, that the public tracking page does not disclose the customer's e-mail address, and that the AJAX endpoints refuse unauthenticated callers; it uploads documents as customer and technician and checks every access rule, uploads and removes home page media, records and deletes a past contract, sets and removes a profile picture for each role, changes the site settings and logo and restores them, and exercises password change and recovery. Ninety-three checks are executed and all pass. The results are reported in full in Chapter Five.
-
-**Deployment.** Installation requires the project folder to be placed in the web root, Apache and MySQL to be started, and `install.php` to be opened once in a browser. The installer creates the database, builds all seventeen tables, loads the reference data — eleven brands and ten service types — creates the page content, and seeds an administrator, three technician accounts and one demonstration customer. Alternatively `database/acrms.sql` may be imported through phpMyAdmin, with identical results. The application derives its own base URL at runtime, so it functions correctly regardless of the folder name it is installed under, including names containing spaces. An existing installation of the earlier version is brought up to date by importing `database/upgrade-v2.sql` to `database/upgrade-v5.sql` in order, which add the document, media, contract and settings tables and the profile-picture columns without touching existing data. The optional `database/sample-test-data.sql` loads clearly-labelled fictitious requests for demonstration and testing. The only configuration a deployer must consider is the database password in `config/config.php`, and the `APP_DEBUG` flag, which must be turned off before the system leaves the development machine.
+This chapter derived eighty-eight functional requirements and twenty-three non-functional requirements, the greater part of them from the fourteen problems identified in Chapter Three, and converted them into a design. Data flow diagrams at three levels, a use case model and an entity relationship diagram described what the system does and what it stores; a seventeen-table database in third normal form gave the storage a physical structure; and a three-layer architecture separated presentation, application logic and data. The interface was designed around consistency, economy and explicitness, and security was designed into every layer. Chapter Five describes how this design was implemented, shows the resulting screens, and reports how the system was tested.

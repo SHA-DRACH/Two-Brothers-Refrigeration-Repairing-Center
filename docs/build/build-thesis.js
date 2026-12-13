@@ -8,8 +8,8 @@ const {
   TableOfContents, StyleLevel, LevelFormat, ExternalHyperlink, TabStopType, VerticalAlign,
 } = require('docx');
 
-const DOCS = 'C:/xampp/htdocs/AC Repairing System/docs';
-const LOGO = 'C:/Users/SSD/AppData/Local/Temp/claude/C--Users-SSD--claude-spares-spare-MV6S0a/d06add4a-d3f6-4fef-9aa4-33af7a24e7e8/scratchpad/un/word/media/image1.jpg';
+const DOCS = path.resolve(__dirname, '..');
+const LOGO = path.join(DOCS, 'figures', 'university-logo.jpg');
 const OUT = process.argv[2];
 
 const FONT = 'Times New Roman';
@@ -118,6 +118,7 @@ function chapterBlocks(md, { references = false } = {}) {
   while (i < lines.length) {
     const line = lines[i];
     if (/^# /.test(line)) { chapterTitle.push(line.slice(2).trim()); i++; continue; }
+    if (chapterTitle.length && line.trim() === '') { i++; continue; }   // the title line follows the chapter number
     flushChapter();
     if (line.trim() === '' || /^---+\s*$/.test(line.trim())) { i++; continue; }
     if (/^\*The references cited/.test(line) || /^\*Formatted in accordance/.test(line)) { i++; continue; }
@@ -154,7 +155,7 @@ function chapterBlocks(md, { references = false } = {}) {
     }
     const img = line.match(/^!\[[^\]]*\]\(([^)]+)\)/);
     if (img) {
-      out.push(image(path.join(DOCS, img[1]), CONTENT_IN, 7.6));
+      out.push(image(path.join(DOCS, img[1]), CONTENT_IN, 5.6));
       if (pendingFigure) { out.push(figCaption(pendingFigure)); pendingFigure = null; }
       i++; continue;
     }
@@ -260,7 +261,8 @@ const frontMatter = [
 
 // ------------------------------------------------------------------ body
 const files = ['Chapter-One-Introduction.md', 'Chapter-Two-Literature-Review.md', 'Chapter-Three-Existing-System-Analysis.md',
-  'Chapter-Four-System-Design-and-Implementation.md', 'Chapter-Five-Testing-Results-and-Conclusion.md'];
+  'Chapter-Four-System-Analysis-and-Design.md', 'Chapter-Five-Implementation-Testing-and-Results.md',
+  'Chapter-Six-Summary-Conclusion-and-Recommendations.md'];
 const body = files.flatMap(f => chapterBlocks(read(f)));
 const refs = chapterBlocks(read('References.md'), { references: true });
 
@@ -286,6 +288,8 @@ const doc = new Document({
         run: { font: FONT, size: 24, bold: true, italics: true, color: '000000' }, paragraph: { spacing: { before: 240, after: 120 }, outlineLevel: 2 } },
       { id: 'Heading4', name: 'Heading 4', basedOn: 'Normal', next: 'Normal', quickFormat: true,
         run: { font: FONT, size: 24, bold: true, color: '000000' }, paragraph: { spacing: { before: 200, after: 100 }, outlineLevel: 3 } },
+      ...[1, 2, 3].map(n => ({ id: 'TOC' + n, name: 'toc ' + n, basedOn: 'Normal', next: 'Normal',
+        run: { font: FONT, size: 23 }, paragraph: { spacing: { before: 0, after: 50, line: 290 }, indent: { left: (n - 1) * 240 } } })),
       { id: 'TableCaption', name: 'TableCaption', basedOn: 'Normal', next: 'Normal', run: { font: FONT, size: 22, bold: true } },
       { id: 'FigureCaption', name: 'FigureCaption', basedOn: 'Normal', next: 'Normal', run: { font: FONT, size: 22 } },
     ],

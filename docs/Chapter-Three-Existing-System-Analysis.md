@@ -409,19 +409,19 @@ The solution proposed and implemented by this project is a **web-based Air Condi
 
 | # | Problem (Section 3.6) | Proposed solution | Implemented in |
 |---|---|---|---|
-| 1 | Manual record keeping | Structured, validated online forms; mandatory fields enforced server-side | §4.2.1, §4.9 |
+| 1 | Manual record keeping | Structured, validated online forms; mandatory fields enforced server-side | §4.2.1, §5.3 |
 | 2 | Loss or damage of records | Centralised database; deletion prevented where history exists; backup possible | §4.6, §4.7 |
-| 3 | Difficulty retrieving records | Unique service number; indexed tables; AJAX search on six fields | §4.4.3, §4.9 |
+| 3 | Difficulty retrieving records | Unique service number; indexed tables; AJAX search on six fields | §4.4.3, §5.3 |
 | 4 | Data duplication | Master customer register with unique e-mail; self-registration | §4.7, §4.3.4 |
 | 5 | Delayed request processing | Direct online submission at any hour; immediate visibility to the administrator | §4.3.4, §4.4.2 |
-| 6 | Inefficient technician assignment | Assignment screen showing each technician's open and completed workload; recorded specialisation | §4.3.2, §4.9 |
-| 7 | Limited service tracking | Five-state request life cycle with recorded transitions; dashboards by state | §4.3.1, Figure 4.9 |
-| 8 | Poor communication | Shared written record: fault description, assignment instruction, admin remark, repair record | §4.3, §4.9 |
-| 9 | Difficult report generation | Four date-range reports produced on demand; printable | §4.3.2, §4.9 |
-| 10 | Limited customer access to status | Customer dashboard, request history, progress timeline, public tracking by service number | §4.3.4, §4.9 |
+| 6 | Inefficient technician assignment | Assignment screen showing each technician's open and completed workload; recorded specialisation | §4.3.2, §5.3 |
+| 7 | Limited service tracking | Five-state request life cycle with recorded transitions; dashboards by state | §4.3.1, Figure 4.2 |
+| 8 | Poor communication | Shared written record: fault description, assignment instruction, admin remark, repair record | §4.3, §5.3 |
+| 9 | Difficult report generation | Four date-range reports produced on demand; printable | §4.3.2, §5.3 |
+| 10 | Limited customer access to status | Customer dashboard, request history, progress timeline, public tracking by service number | §4.3.4, §5.3 |
 | 11 | Limited management information | Dashboard counts by status; technician workload; charge totals; reports | §4.3.2 |
 | 12 | Data security concerns | Hashed passwords, role-based access control, prepared statements, CSRF tokens, session control, activity log | §4.10 |
 | 13 | Difficulty monitoring performance | Technician activity report: assigned, completed, charges, average turnaround | §4.3.2 |
-| 14 | Increased administrative workload | Automation of recording, routing, counting, searching and reporting | §4.2, §4.11 |
+| 14 | Increased administrative workload | Automation of recording, routing, counting, searching and reporting | §4.2, §5.2 |
 
-Every problem identified in Section 3.6 is therefore addressed by a specific, implemented component of the proposed system, and every component of the proposed system exists in response to an identified problem. Chapter Four sets out how that system was designed and built.
+Every problem identified in Section 3.6 is therefore addressed by a specific, implemented component of the proposed system, and every component of the proposed system exists in response to an identified problem. Chapter Four sets out how that system was designed, and Chapter Five how it was built and tested.

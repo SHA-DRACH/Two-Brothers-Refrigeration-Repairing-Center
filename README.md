@@ -119,7 +119,7 @@ Seventeen InnoDB tables with enforced referential integrity:
 `tblassignment`, `tblservicerecord`, `tblpages`, `tblenquiry`, `tblactivitylog`, `tblpartners`,
 `tbldocuments`, `tblmedia`, `tblcontracts`, `tblcontractimages`, `tblsettings`
 
-Full field-by-field documentation is in `docs/Chapter-Four-System-Design-and-Implementation.md`, section 4.7.
+Full field-by-field documentation is in `docs/Chapter-Four-System-Analysis-and-Design.md`, section 4.7.
 
 ---
 
@@ -178,7 +178,7 @@ Two causes, both already mitigated:
 node tests/regression-test.mjs
 ```
 
-Runs 93 end-to-end checks through HTTP (workflow, access control, uploads, media, contracts, profile pictures, site settings, passwords). It creates test records, so run it against a test database. Requires Node.js 20+.
+Runs 97 end-to-end checks through HTTP (workflow, access control, report accuracy, uploads, media, contracts, profile pictures, site settings, passwords). It creates test records, so run it against a test database. Requires Node.js 20+.
 
 ## 12. Browser support
 

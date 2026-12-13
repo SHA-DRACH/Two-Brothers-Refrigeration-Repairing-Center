@@ -3,7 +3,7 @@ const fs = require('fs');
 const path = require('path');
 const puppeteer = require('puppeteer-core');
 
-const DOCS = 'C:/xampp/htdocs/AC Repairing System/docs';
+const DOCS = path.resolve(__dirname, '..');
 const OUT = process.argv[2];
 fs.mkdirSync(OUT, { recursive: true });
 

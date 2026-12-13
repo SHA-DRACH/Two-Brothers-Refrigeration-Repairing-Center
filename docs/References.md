@@ -46,18 +46,18 @@ The table below records where each source is cited, so that every entry in this 
 
 | Source | Cited in |
 |---|---|
-| Achieng & Malatji (2022) | §1.1 (SME digital adoption in the region); §2.4 (related studies); §2.6 (research gap); §3.2 (small service enterprises); §5.5.4 (adoption risk) |
+| Achieng & Malatji (2022) | §1.1 (SME digital adoption in the region); §2.4 (related studies); §2.6 (research gap); §3.2 (small service enterprises); §5.7.4 (adoption risk) |
 | Anthony (1965) | §2.2 (stratification of managerial activity into operational control, management control and strategic planning) |
-| Beniacoub et al. (2021) | §2.4 (related studies); §2.6 (research gap); §4.4.3 (turnaround as the measure of responsiveness); §5.5.4 (evidence on responsiveness) |
+| Beniacoub et al. (2021) | §2.4 (related studies); §2.6 (research gap); §4.4.3 (turnaround as the measure of responsiveness); §5.7.4 (evidence on responsiveness) |
 | Davis (1989) | §2.2 (Technology Acceptance Model); §3.4.3 (values — innovation and adoption); §4.9 (interface design principles) |
 | DeLone & McLean (2003) | §2.2 (Information Systems Success Model as the evaluative framework applied in Chapter Five) |
-| Fenaughty (2018) | §1.1 (performance degradation of unmaintained units); §2.4 (related studies); §3.2 (importance of maintenance history); §5.8 (case for preventive maintenance scheduling) |
+| Fenaughty (2018) | §1.1 (performance degradation of unmaintained units); §2.4 (related studies); §3.2 (importance of maintenance history); §6.7 (case for preventive maintenance scheduling) |
 | Gorry & Scott Morton (1971) | §2.2 (stratified information requirements of an organisation) |
-| Kemp (2024) | §1.1 (Liberian connectivity); §1.6.2 (internet dependence as a limitation); §3.3 (geographical and ICT context); §4.2.2 (responsive design rationale); §5.8 (case for SMS notification) |
+| Kemp (2024) | §1.1 (Liberian connectivity); §1.6.2 (internet dependence as a limitation); §3.3 (geographical and ICT context); §4.2.2 (responsive design rationale); §6.7 (case for SMS notification) |
 | Laudon & Laudon (2022) | §1.1 (computerised management systems); §1.7 (definition of an information system); §2.2 (input–process–output–feedback); §2.3 (conceptual review) |
-| Lopes et al. (2016) | §1.2 (structural nature of the problems); §2.4 (related studies); §3.1 (requirements-derivation method); §5.5.4 (confirmation of the method) |
-| Meira et al. (2020) | §2.4 (related studies); §2.5 (existing systems analysis); §2.6 (research gap); §5.5.4 (fit argument for a purpose-built system) |
-| Wienker et al. (2016) | §1.1 (necessity of computer-based maintenance support); §1.2 (structural nature of the problems); §2.4 (related studies); §2.7 (chapter summary); §5.2.4 (user acceptance rationale); §5.5.4 and §5.7.1 (change-management risk) |
+| Lopes et al. (2016) | §1.2 (structural nature of the problems); §2.4 (related studies); §3.1 (requirements-derivation method); §5.7.4 (confirmation of the method) |
+| Meira et al. (2020) | §2.4 (related studies); §2.5 (existing systems analysis); §2.6 (research gap); §5.7.4 (fit argument for a purpose-built system) |
+| Wienker et al. (2016) | §1.1 (necessity of computer-based maintenance support); §1.2 (structural nature of the problems); §2.4 (related studies); §2.7 (chapter summary); §5.4.4 (user acceptance rationale); §5.7.4 and §6.6.1 (change-management risk) |
 
 ---
 

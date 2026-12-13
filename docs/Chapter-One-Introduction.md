@@ -86,9 +86,9 @@ The study is guided by the following six research questions, each of which corre
 |---|---|---|---|
 | 1 | Examine existing processes | RQ1 — How are processes currently carried out? | Chapter Three, Section 3.5 |
 | 2 | Identify challenges of the manual system | RQ2 — What challenges arise from the manual system? | Chapter Three, Section 3.6 |
-| 3 | Design and implement the web-based system | RQ3 — How can the system be designed and implemented? | Chapter Four |
-| 4 | Enable online customer requests and tracking | RQ4 — How does the system enable submission and tracking? | Chapter Four, Sections 4.3.4 and 4.9 |
-| 5 | Facilitate technician and assignment management | RQ5 — How does the system support assignment management? | Chapter Four, Sections 4.3.2 and 4.3.3 |
+| 3 | Design and implement the web-based system | RQ3 — How can the system be designed and implemented? | Chapters Four and Five |
+| 4 | Enable online customer requests and tracking | RQ4 — How does the system enable submission and tracking? | Chapter Four, Section 4.3.4; Chapter Five, Section 5.3.3 |
+| 5 | Facilitate technician and assignment management | RQ5 — How does the system support assignment management? | Chapter Four, Sections 4.3.2 and 4.3.3; Chapter Five, Sections 5.3.4 and 5.3.5 |
 | 6 | Generate reports and maintain a central database | RQ6 — To what extent are reports and central data achieved? | Chapter Four, Sections 4.6–4.7; Chapter Five |
 
 ---
@@ -169,7 +169,7 @@ Several limitations qualify the study and its outcome, and they are stated plain
 
 *No preventive maintenance scheduling.* The system manages requests initiated by customers. It does not automatically schedule recurring preventive maintenance visits or issue reminders when a service interval falls due.
 
-These excluded capabilities are revisited in Chapter Five as recommendations for future development.
+These excluded capabilities are revisited in Chapter Six as recommendations for future development.
 
 ---
 
