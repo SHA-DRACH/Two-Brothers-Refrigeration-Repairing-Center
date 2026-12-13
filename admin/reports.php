@@ -64,9 +64,9 @@ switch ($type) {
                JOIN tbltechnician t        ON t.id = sr.technicianid
                LEFT JOIN tblbrands b       ON b.id = r.brandid
                LEFT JOIN tblservicetype s  ON s.id = r.servicetypeid
-              WHERE DATE(sr.completiondate) BETWEEN ? AND ?
+              WHERE r.status = ? AND DATE(sr.completiondate) BETWEEN ? AND ?
               ORDER BY sr.completiondate DESC',
-            [$from, $to]
+            [STATUS_COMPLETED, $from, $to]
         );
         $summary['Services completed'] = count($rows);
         $summary['Total charges']      = fmtMoney(array_sum(array_map(static fn($r) => (float) $r['servicecharge'], $rows)));
@@ -76,21 +76,28 @@ switch ($type) {
         break;
 
     case 'technician':
+        // Assignments and repair records are totalled separately before being joined;
+        // joining the rows directly would repeat each charge once per assignment.
         $rows = fetchAll(
             'SELECT t.id, t.techname, t.email, t.mobile, t.specialization,
-                    COUNT(DISTINCT a.id) AS assigned,
-                    COUNT(DISTINCT sr.id) AS completed,
-                    COALESCE(SUM(sr.servicecharge), 0) AS totalcharges,
-                    ROUND(AVG(DATEDIFF(sr.completiondate, r.requestdate)), 1) AS avgturnaround
+                    COALESCE(a.assigned, 0) AS assigned,
+                    COALESCE(c.completed, 0) AS completed,
+                    COALESCE(c.totalcharges, 0) AS totalcharges,
+                    c.avgturnaround
                FROM tbltechnician t
-               LEFT JOIN tblassignment a ON a.technicianid = t.id
-                    AND DATE(a.assigndate) BETWEEN ? AND ?
-               LEFT JOIN tblservicerecord sr ON sr.technicianid = t.id
-                    AND DATE(sr.completiondate) BETWEEN ? AND ?
-               LEFT JOIN tblrequest r ON r.id = sr.requestid
-              GROUP BY t.id, t.techname, t.email, t.mobile, t.specialization
+               LEFT JOIN (SELECT technicianid, COUNT(*) AS assigned
+                            FROM tblassignment
+                           WHERE DATE(assigndate) BETWEEN ? AND ?
+                           GROUP BY technicianid) a ON a.technicianid = t.id
+               LEFT JOIN (SELECT sr.technicianid, COUNT(*) AS completed,
+                                 SUM(sr.servicecharge) AS totalcharges,
+                                 ROUND(AVG(DATEDIFF(sr.completiondate, r.requestdate)), 1) AS avgturnaround
+                            FROM tblservicerecord sr
+                            JOIN tblrequest r ON r.id = sr.requestid
+                           WHERE r.status = ? AND DATE(sr.completiondate) BETWEEN ? AND ?
+                           GROUP BY sr.technicianid) c ON c.technicianid = t.id
               ORDER BY completed DESC, t.techname',
-            [$from, $to, $from, $to]
+            [$from, $to, STATUS_COMPLETED, $from, $to]
         );
         $summary['Technicians']       = count($rows);
         $summary['Jobs assigned']     = array_sum(array_map(static fn($r) => (int) $r['assigned'], $rows));
@@ -107,10 +114,10 @@ switch ($type) {
                     ROUND(AVG(sr.servicecharge), 2) AS average
                FROM tblservicerecord sr
                JOIN tblrequest r ON r.id = sr.requestid
-              WHERE DATE(sr.completiondate) BETWEEN ? AND ?
+              WHERE r.status = ? AND DATE(sr.completiondate) BETWEEN ? AND ?
               GROUP BY DATE(sr.completiondate)
               ORDER BY day DESC',
-            [$from, $to]
+            [STATUS_COMPLETED, $from, $to]
         );
         $summary['Days with activity'] = count($rows);
         $summary['Jobs charged']       = array_sum(array_map(static fn($r) => (int) $r['jobs'], $rows));

@@ -113,7 +113,7 @@ include dirname(__DIR__) . '/includes/panel-header.php';
                         <?php endif; ?>
 
                         <dt class="col-sm-4 fw-normal text-secondary">Completed on</dt>
-                        <dd class="col-sm-8 mb-0"><?= e(fmtDate($request['completiondate'], true)) ?></dd>
+                        <dd class="col-sm-8 mb-0"><?= (int) $request['status'] === STATUS_COMPLETED ? e(fmtDate($request['completiondate'], true)) : 'Not yet completed' ?></dd>
                     </dl>
                 </div>
                 <div class="card-footer small text-secondary">
@@ -151,7 +151,7 @@ include dirname(__DIR__) . '/includes/panel-header.php';
                     <li class="<?= $status === STATUS_COMPLETED ? '' : 'muted' ?>">
                         <strong>Service completed</strong>
                         <div class="small text-secondary">
-                            <?= $request['completiondate'] ? e(fmtDate($request['completiondate'], true)) : 'Not yet completed' ?>
+                            <?= $status === STATUS_COMPLETED && $request['completiondate'] ? e(fmtDate($request['completiondate'], true)) : 'Not yet completed' ?>
                         </div>
                     </li>
                 </ul>

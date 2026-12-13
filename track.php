@@ -119,7 +119,7 @@ include __DIR__ . '/includes/page-header.php';
                             <li class="<?= $status === STATUS_COMPLETED ? '' : 'muted' ?>">
                                 <strong>Service completed</strong>
                                 <div class="small text-secondary">
-                                    <?= $request['completiondate']
+                                    <?= $status === STATUS_COMPLETED && $request['completiondate']
                                         ? e(fmtDate($request['completiondate'], true)) : 'Not yet completed' ?>
                                 </div>
                             </li>

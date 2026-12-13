@@ -140,11 +140,12 @@ writeFileSync(script, '<?php echo "x"; ?>');
     const typeId  = (r.text.match(/name="servicetypeid"[\s\S]*?<option value="(\d+)"/) || [])[1];
     check('TC-20', 'Request form lists brands and service types', brandId && typeId, `${brandId}/${typeId}`);
     const tomorrow = new Date(Date.now() + 86400000).toISOString().slice(0, 10);
-    r = await cust.post('customer/new-request.php', {
+    const requestFields = {
         servicetypeid: typeId, brandid: brandId, acmodel: '1.5 HP split', contactperson: 'Regression Customer',
         contactnumber: '+231770000999', servicelocation: 'Test Street, Sinkor', city: 'Monrovia',
         problem: 'Regression test: unit runs but does not cool the room at all.', preferreddate: tomorrow, preferredtime: 'Morning (08:00 – 12:00)',
-    });
+    };
+    r = await cust.post('customer/new-request.php', requestFields);
     const serviceNo = (r.text.match(/TB-\d{4}-\d{6}/) || [])[0];
     const requestId = (r.url.match(/id=(\d+)/) || [])[1];
     check('TC-21', 'Submit a valid service request; unique service number issued', serviceNo && requestId, flash(r));
@@ -209,9 +210,11 @@ writeFileSync(script, '<?php echo "x"; ?>');
     check('TC-45', 'E-mail availability reports a registered address as taken', /"available":false/.test(r.text), r.text.slice(0, 60));
 
     area('Reports and administrator screens');
-    for (const [i, type] of ['requests', 'completed', 'technicians', 'charges'].entries()) {
+    for (const [i, type] of ['requests', 'completed', 'technician', 'charges'].entries()) {
         r = await admin.request(`admin/reports.php?type=${type}`);
-        check(`TC-${46 + i}`, `Report "${type}" renders`, r.status === 200 && !/Fatal error|Warning:/.test(r.text), `HTTP ${r.status}`);
+        // The selected option proves that this report was shown and not the default one.
+        const shown = new RegExp(`<option value="${type}"[^>]*selected`).test(r.text);
+        check(`TC-${46 + i}`, `Report "${type}" renders`, r.status === 200 && shown && !/Fatal error|Warning:/.test(r.text), `HTTP ${r.status}, shown: ${shown}`);
     }
     const adminPages = ['requests', 'completed', 'technicians', 'customers', 'brands', 'service-types', 'search', 'pages', 'partners', 'enquiries', 'profile', 'change-password', 'documents', 'media', 'contracts'];
     let okPages = 0;
@@ -225,6 +228,30 @@ writeFileSync(script, '<?php echo "x"; ?>');
     okPages = 0;
     for (const p of custPages) { const x = await cust.request(`customer/${p}.php`); if (x.status === 200 && !/Fatal error|Warning:|Notice:/.test(x.text)) okPages++; }
     check('TC-52', `All ${custPages.length} other customer screens render without error`, okPages === custPages.length, `${okPages}/${custPages.length}`);
+
+    // A second job for the same technician, saved with a charge but NOT completed. It must not
+    // be reported as completed, nor cause the first job's charge to be counted twice.
+    area('Report accuracy');
+    r = await cust.post('customer/new-request.php', requestFields);
+    const openNo = (r.text.match(/TB-\d{4}-\d{6}/) || [])[0], openId = (r.url.match(/id=(\d+)/) || [])[1];
+    await admin.post('admin/request-view.php?id=' + openId, { action: 'assign', technicianid: techId, assignremark: 'Second regression job' });
+    await tech.post('technician/service-update.php?id=' + openId, { action: 'save', workdone: 'Awaiting a replacement part.', partsused: '', servicecharge: '1200', techremark: '' });
+    const money = (t) => Number((t || '').replace(/[^\d.]/g, ''));
+    const report = async (type) => (await admin.request(`admin/reports.php?type=${type}&from=2000-01-01&to=2099-12-31`)).text;
+    const completedReport = await report('completed'), techReport = await report('technician'), chargesReport = await report('charges');
+    const register = (await admin.request('admin/completed.php')).text;
+    const total = money((register.match(/LRD\s*([\d,.]+)/) || [])[1]);
+    const cardTotal = (t) => money((t.match(/Total charges<\/div>\s*<div[^>]*>\s*LRD\s*([\d,.]+)/) || [])[1]);
+    const techTotal = [...techReport.matchAll(/<td class="fw-semibold">LRD\s*([\d,.]+)<\/td>/g)].reduce((a, m) => a + money(m[1]), 0);
+    check('TC-94', 'Completed services report leaves out a job that is saved but unfinished',
+          !!openNo && completedReport.includes(serviceNo) && !completedReport.includes(openNo) && cardTotal(completedReport) === total, `report ${cardTotal(completedReport)}, register ${total}`);
+    check('TC-95', 'Technician activity report counts each completed charge exactly once', total > 0 && techTotal === total, `report ${techTotal}, register ${total}`);
+    check('TC-96', 'Service charges report agrees with the completed services register', total > 0 && cardTotal(chargesReport) === total, `report ${cardTotal(chargesReport)}, register ${total}`);
+    const openTrack = (await guest.request('track.php?servicenumber=' + openNo)).text, openView = (await cust.request('customer/request-view.php?id=' + openId)).text,
+          openAdmin = (await admin.request('admin/request-view.php?id=' + openId)).text;
+    const completedOn = /Completed on<\/dt>\s*<dd[^>]*>\s*Not yet completed/;
+    check('TC-97', 'No completion date is shown for a job still in progress', /Service completed<\/strong>\s*<div[^>]*>\s*Not yet completed/.test(openTrack) && /Service completed<\/strong>\s*<div[^>]*>\s*Not yet completed/.test(openView)
+          && completedOn.test(openView) && completedOn.test(openAdmin), 'completion date shown');
 
     area('Document uploads');
     r = await cust.post('customer/documents.php', { action: 'upload', return: 'customer/documents.php', title: 'Warranty card', category: 'Warranty card', requestid: '' }, { document: { path: pdf, name: 'warranty.pdf', type: 'application/pdf' } });

@@ -171,7 +171,7 @@ include dirname(__DIR__) . '/includes/panel-header.php';
                         <dd class="col-sm-8"><?= e($request['techremark'] ?: '—') ?></dd>
 
                         <dt class="col-sm-4 fw-normal text-secondary">Completed on</dt>
-                        <dd class="col-sm-8 mb-0"><?= e(fmtDate($request['completiondate'], true)) ?></dd>
+                        <dd class="col-sm-8 mb-0"><?= (int) $request['status'] === STATUS_COMPLETED ? e(fmtDate($request['completiondate'], true)) : 'Not yet completed' ?></dd>
                     </dl>
                 <?php endif; ?>
             </div>
