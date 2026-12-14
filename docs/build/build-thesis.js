@@ -1,5 +1,6 @@
 // Build the final thesis .docx from the Markdown chapters in docs/.
-// Usage: node build-thesis.js <output.docx>
+// Usage: node build-thesis.js <output.docx> [folder]
+//   folder 'short' builds the 86-page version from docs/short; without it the full version is built.
 const fs = require('fs');
 const path = require('path');
 const {
@@ -11,6 +12,8 @@ const {
 const DOCS = path.resolve(__dirname, '..');
 const LOGO = path.join(DOCS, 'figures', 'university-logo.jpg');
 const OUT = process.argv[2];
+const SHORT = process.argv[3] === 'short';            // same type size, line spacing and margins; smaller pictures
+const SRC = SHORT ? path.join(DOCS, 'short') : DOCS;
 
 const FONT = 'Times New Roman';
 const PAGE_W = 11906, PAGE_H = 16838;                  // A4
@@ -59,6 +62,8 @@ function pngSize(buf) {
   }
   return { w: 800, h: 600 };
 }
+// Height limits in inches for the diagrams of the short version.
+const DIAGRAM_H = { '3-1': 3.6, '4-1': 3.2, '4-2': 2.7, '4-3': 3.5, '4-4': 4.6, '4-5': 7.0, '4-6': 4.9, '4-7': 4.2, '4-8': 6.4, '4-9': 5.6 };
 function image(file, maxWIn = CONTENT_IN, maxHIn = 8.2) {
   const buf = fs.readFileSync(file);
   const { w, h } = pngSize(buf);
@@ -95,7 +100,7 @@ function table(lines) {
       children: Array.from({ length: n }, (_, c) => new TableCell({
         width: { size: widths[c], type: WidthType.DXA }, borders,
         shading: ri === 0 ? { type: ShadingType.CLEAR, color: 'auto', fill: 'DCE6F2' } : undefined,
-        margins: { top: 50, bottom: 50, left: 90, right: 90 }, verticalAlign: VerticalAlign.TOP,
+        margins: { top: SHORT ? 25 : 50, bottom: SHORT ? 25 : 50, left: 90, right: 90 }, verticalAlign: VerticalAlign.TOP,
         children: [new Paragraph({ spacing: { before: 0, after: 0, line: 240 }, alignment: AlignmentType.LEFT,
           children: inline(r[c] || '', { size: 19, bold: ri === 0 || undefined }) })],
       })),
@@ -145,7 +150,7 @@ function chapterBlocks(md, { references = false } = {}) {
       while (i < lines.length && !lines[i].startsWith('```')) body.push(lines[i++]);
       i++;
       if (pendingFigure && fs.existsSync(figFile(pendingFigure.id))) {
-        out.push(image(figFile(pendingFigure.id)));
+        out.push(image(figFile(pendingFigure.id), CONTENT_IN, SHORT ? DIAGRAM_H[pendingFigure.id.match(/\d\.\d+/)[0].replace('.', '-')] : 8.2));
         out.push(figCaption(pendingFigure)); pendingFigure = null;
       } else {
         body.forEach(b => out.push(new Paragraph({ spacing: { before: 0, after: 0, line: 240 },
@@ -153,9 +158,19 @@ function chapterBlocks(md, { references = false } = {}) {
       }
       continue;
     }
+    if (line.trim() === '<!-- pair -->') {                    // two captioned screenshots side by side
+      const pair = []; i++;
+      while (pair.length < 2) {
+        const c = lines[i].match(/^\*\*(Figure \d+\.\d+):\s*(.*?)\*\*\s*$/), p = lines[i].match(/^!\[[^\]]*\]\(([^)]+)\)/);
+        if (c) pendingFigure = { id: c[1], title: c[2] };
+        if (p) { pair.push({ ...pendingFigure, file: path.join(DOCS, p[1]) }); pendingFigure = null; }
+        i++;
+      }
+      out.push(figurePair(pair)); if (!/^(\*\*Figure|<!-- pair)/.test(lines.slice(i).find(l => l.trim()) || '')) out.push(new Paragraph({ spacing: { before: 0, after: 0, line: 160, lineRule: 'exact' }, children: [] })); continue;
+    }
     const img = line.match(/^!\[[^\]]*\]\(([^)]+)\)/);
     if (img) {
-      out.push(image(path.join(DOCS, img[1]), CONTENT_IN, 5.6));
+      out.push(image(path.join(DOCS, img[1]), CONTENT_IN, SHORT ? (/database/.test(img[1]) ? 2.6 : 2.45) : 5.6));
       if (pendingFigure) { out.push(figCaption(pendingFigure)); pendingFigure = null; }
       i++; continue;
     }
@@ -163,7 +178,7 @@ function chapterBlocks(md, { references = false } = {}) {
       const tl = [];
       while (i < lines.length && lines[i].trim().startsWith('|')) tl.push(lines[i++]);
       out.push(table(tl));
-      out.push(new Paragraph({ spacing: { before: 0, after: 120 }, children: [] }));
+      out.push(new Paragraph({ spacing: SHORT ? { before: 0, after: 0, line: 200, lineRule: 'exact' } : { before: 0, after: 120 }, children: [] }));
       continue;
     }
     const li = line.match(/^(\s*)([-*]|\d+\.)\s+(.*)$/);
@@ -184,7 +199,7 @@ function chapterBlocks(md, { references = false } = {}) {
     while (i < lines.length && lines[i].trim() !== '' && !/^(#|\||```|!\[|>|\s*[-*]\s|\s*\d+\.\s|---)/.test(lines[i]) && !/^\*\*(Figure|Table) /.test(lines[i])) buf.push(lines[i++].trim());
     const text = buf.join(' ');
     if (references) {
-      out.push(new Paragraph({ indent: { left: 720, hanging: 720 }, alignment: AlignmentType.LEFT, spacing: { after: 160 }, children: inline(text) }));
+      out.push(new Paragraph({ indent: { left: 720, hanging: 720 }, alignment: AlignmentType.LEFT, spacing: SHORT ? { after: 100, line: 276 } : { after: 160 }, children: inline(text) }));
     } else {
       out.push(new Paragraph({ alignment: AlignmentType.JUSTIFIED, children: inline(text) }));
     }
@@ -193,13 +208,23 @@ function chapterBlocks(md, { references = false } = {}) {
   return out;
 }
 let listInstance = 1;
+function figurePair(pair) {
+  const none = { style: BorderStyle.NONE, size: 0, color: 'FFFFFF' }, half = CONTENT_W / 2;
+  return new Table({ width: { size: CONTENT_W, type: WidthType.DXA }, columnWidths: [half, half],
+    borders: { top: none, bottom: none, left: none, right: none, insideHorizontal: none, insideVertical: none },
+    rows: [new TableRow({ cantSplit: true, children: pair.map(f => new TableCell({ width: { size: half, type: WidthType.DXA },
+      borders: { top: none, bottom: none, left: none, right: none }, margins: { left: 60, right: 60 }, verticalAlign: VerticalAlign.BOTTOM,
+      children: [image(f.file, half / 1440 - 0.1, 2.25),
+        new Paragraph({ style: 'FigureCaption', alignment: AlignmentType.CENTER, spacing: { before: 40, after: 120, line: 252 },
+          children: [new TextRun({ text: `${f.id}: `, bold: true, font: FONT }), new TextRun({ text: f.title.replace(/\*/g, ''), font: FONT })] })] })) })] });
+}
 function figCaption(f) {
   return new Paragraph({ style: 'FigureCaption', alignment: AlignmentType.CENTER, spacing: { before: 60, after: 280 },
     children: [new TextRun({ text: `${f.id}: `, bold: true, font: FONT }), new TextRun({ text: f.title.replace(/\*/g, ''), font: FONT })] });
 }
 
 // ------------------------------------------------------------------ front matter
-const read = (f) => fs.readFileSync(path.join(DOCS, f), 'utf8');
+const read = (f) => fs.readFileSync(path.join(SRC, f), 'utf8');
 const front = read('00-Front-Matter.md');
 function section(md, heading) {
   const start = md.indexOf('## ' + heading);
@@ -207,9 +232,9 @@ function section(md, heading) {
   const end = rest.search(/\n## |\n---/);
   return rest.slice(0, end < 0 ? undefined : end).trim();
 }
-function frontPage(title, md, { centerBody = false } = {}) {
-  const items = [new Paragraph({ heading: HeadingLevel.HEADING_1, pageBreakBefore: true, alignment: AlignmentType.CENTER,
-    spacing: { after: 360 }, children: [new TextRun(title)] })];
+function frontPage(title, md, { centerBody = false, samePage = false } = {}) {
+  const items = [new Paragraph({ heading: HeadingLevel.HEADING_1, pageBreakBefore: !samePage, alignment: AlignmentType.CENTER,
+    spacing: { before: samePage ? 720 : 0, after: 360 }, children: [new TextRun(title)] })];
   for (const block of md.split(/\n\s*\n/)) {
     const t = block.trim(); if (!t) continue;
     if (t.startsWith('|')) { items.push(table(t.split('\n'))); continue; }
@@ -248,15 +273,15 @@ const frontMatter = [
   new Paragraph({ heading: HeadingLevel.HEADING_1, pageBreakBefore: true, alignment: AlignmentType.CENTER, spacing: { after: 360 }, children: [new TextRun('CERTIFICATION')] }),
   ...sigBlock(section(front, 'CERTIFICATION')),
   ...frontPage('DEDICATION', section(front, 'DEDICATION'), { centerBody: true }),
-  ...frontPage('ACKNOWLEDGEMENTS', section(front, 'ACKNOWLEDGEMENTS')),
+  ...frontPage('ACKNOWLEDGEMENTS', section(front, 'ACKNOWLEDGEMENTS'), { samePage: SHORT }),
   ...frontPage('ABSTRACT', section(front, 'ABSTRACT')),
   new Paragraph({ heading: HeadingLevel.HEADING_1, pageBreakBefore: true, alignment: AlignmentType.CENTER, spacing: { after: 240 }, children: [new TextRun('TABLE OF CONTENTS')] }),
   new TableOfContents('Table of Contents', { hyperlink: true, headingStyleRange: '1-3' }),
   new Paragraph({ heading: HeadingLevel.HEADING_1, pageBreakBefore: true, alignment: AlignmentType.CENTER, spacing: { after: 240 }, children: [new TextRun('LIST OF TABLES')] }),
   new TableOfContents('List of Tables', { hyperlink: true, stylesWithLevels: [new StyleLevel('TableCaption', 1)] }),
-  new Paragraph({ heading: HeadingLevel.HEADING_1, pageBreakBefore: true, alignment: AlignmentType.CENTER, spacing: { after: 240 }, children: [new TextRun('LIST OF FIGURES')] }),
+  new Paragraph({ heading: HeadingLevel.HEADING_1, pageBreakBefore: !SHORT, alignment: AlignmentType.CENTER, spacing: { before: SHORT ? 360 : 0, after: 240 }, children: [new TextRun('LIST OF FIGURES')] }),
   new TableOfContents('List of Figures', { hyperlink: true, stylesWithLevels: [new StyleLevel('FigureCaption', 1)] }),
-  ...frontPage('LIST OF ABBREVIATIONS', section(front, 'LIST OF ABBREVIATIONS')),
+  ...frontPage('LIST OF ABBREVIATIONS', section(front, 'LIST OF ABBREVIATIONS'), { samePage: SHORT }),
 ];
 
 // ------------------------------------------------------------------ body
@@ -278,18 +303,18 @@ const doc = new Document({
   description: 'B.Sc. Computer Science project, Apex University of Liberia',
   features: { updateFields: true },
   styles: {
-    default: { document: { run: { font: FONT, size: 24 }, paragraph: { spacing: { line: 360, after: 160 } } } },
+    default: { document: { run: { font: FONT, size: 24 }, paragraph: { spacing: { line: 360, after: SHORT ? 120 : 160 } } } },
     paragraphStyles: [
       { id: 'Heading1', name: 'Heading 1', basedOn: 'Normal', next: 'Normal', quickFormat: true,
         run: { font: FONT, size: 28, bold: true, allCaps: true, color: '000000' }, paragraph: { spacing: { before: 0, after: 360, line: 300 }, outlineLevel: 0 } },
       { id: 'Heading2', name: 'Heading 2', basedOn: 'Normal', next: 'Normal', quickFormat: true,
-        run: { font: FONT, size: 26, bold: true, color: '000000' }, paragraph: { spacing: { before: 360, after: 160 }, outlineLevel: 1 } },
+        run: { font: FONT, size: 26, bold: true, color: '000000' }, paragraph: { spacing: { before: SHORT ? 280 : 360, after: SHORT ? 120 : 160 }, outlineLevel: 1 } },
       { id: 'Heading3', name: 'Heading 3', basedOn: 'Normal', next: 'Normal', quickFormat: true,
         run: { font: FONT, size: 24, bold: true, italics: true, color: '000000' }, paragraph: { spacing: { before: 240, after: 120 }, outlineLevel: 2 } },
       { id: 'Heading4', name: 'Heading 4', basedOn: 'Normal', next: 'Normal', quickFormat: true,
         run: { font: FONT, size: 24, bold: true, color: '000000' }, paragraph: { spacing: { before: 200, after: 100 }, outlineLevel: 3 } },
       ...[1, 2, 3].map(n => ({ id: 'TOC' + n, name: 'toc ' + n, basedOn: 'Normal', next: 'Normal',
-        run: { font: FONT, size: 23 }, paragraph: { spacing: { before: 0, after: 50, line: 290 }, indent: { left: (n - 1) * 240 } } })),
+        run: { font: FONT, size: SHORT ? 22 : 23 }, paragraph: { spacing: { before: 0, after: SHORT ? 0 : 50, line: SHORT ? 240 : 290 }, indent: { left: (n - 1) * 240 } } })),
       { id: 'TableCaption', name: 'TableCaption', basedOn: 'Normal', next: 'Normal', run: { font: FONT, size: 22, bold: true } },
       { id: 'FigureCaption', name: 'FigureCaption', basedOn: 'Normal', next: 'Normal', run: { font: FONT, size: 22 } },
     ],
